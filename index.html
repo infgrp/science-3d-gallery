@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 과학 실험실</title>
+<meta name="description" content="Babylon.js와 three.js로 만든 3D 과학 시뮬레이션 모음 — 천문·물리·화학·생물">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070a17;
+  --bg2: #0d1330;
+  --card: rgba(22, 30, 64, 0.62);
+  --card-hi: rgba(34, 46, 96, 0.78);
+  --line: rgba(150, 170, 255, 0.16);
+  --ink: #eef0f8;
+  --sub: #a6adcb;
+  --dim: #7a82a6;
+  --astro: #ffb35c;
+  --phys: #6fc3ff;
+  --chem: #7be3a4;
+  --bio: #f58ac4;
+  --babylon: #ff8a5b;
+  --three: #9fb2ff;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Sans KR", system-ui, sans-serif;
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+#sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.glow {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(60vw 40vw at 15% -5%, rgba(120, 80, 220, 0.28), transparent 70%),
+    radial-gradient(50vw 35vw at 95% 10%, rgba(40, 140, 200, 0.22), transparent 70%),
+    radial-gradient(70vw 40vw at 50% 110%, rgba(255, 140, 60, 0.12), transparent 70%);
+}
+.wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 20px 80px; }
+
+header { padding: 72px 0 28px; text-align: center; }
+.eyebrow { font-size: 13px; letter-spacing: .24em; color: var(--sub); text-transform: uppercase; }
+h1 {
+  font-family: "Gowun Batang", serif; font-weight: 700;
+  font-size: clamp(36px, 7vw, 64px); margin: 10px 0 12px; letter-spacing: -.01em;
+  background: linear-gradient(100deg, #ffe2a8 0%, #ffffff 40%, #b9c8ff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lead { color: var(--sub); max-width: 620px; margin: 0 auto; font-size: 16px; }
+.stats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+.stat {
+  border: 1px solid var(--line); background: rgba(16, 22, 50, .6);
+  border-radius: 999px; padding: 6px 14px; font-size: 13px; color: var(--sub);
+}
+.stat b { color: var(--ink); font-weight: 700; }
+
+nav {
+  position: sticky; top: 10px; z-index: 5; width: fit-content; max-width: 100%; margin: 18px auto 8px; padding: 7px;
+  background: rgba(10, 14, 34, .72); border: 1px solid var(--line); border-radius: 26px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+}
+.chip {
+  font: inherit; font-size: 14px; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(20, 28, 60, .8); color: var(--sub);
+  padding: 7px 15px; border-radius: 999px; transition: .2s;
+}
+.chip:hover { color: var(--ink); border-color: rgba(180, 195, 255, .4); }
+.chip[aria-pressed="true"] { color: #0a0d1c; background: var(--ink); border-color: var(--ink); font-weight: 700; }
+
+section { margin-top: 40px; }
+section[hidden] { display: none; }
+.sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+.sec-head h2 { font-family: "Gowun Batang", serif; font-size: 26px; margin: 0; }
+.sec-head .count { color: var(--dim); font-size: 14px; }
+.sec-head .bar { flex: 1; height: 1px; background: var(--line); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.card {
+  --c: var(--astro);
+  position: relative; display: flex; flex-direction: column;
+  padding: 20px 20px 18px; border-radius: 18px; text-decoration: none; color: inherit;
+  background: var(--card); border: 1px solid var(--line);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: transform .25s, background .25s, border-color .25s, box-shadow .25s;
+  overflow: hidden;
+}
+.card::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+  background: linear-gradient(90deg, var(--c), transparent);
+}
+.card::after {
+  content: ""; position: absolute; width: 180px; height: 180px; right: -60px; top: -80px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 30%, transparent), transparent 70%);
+  opacity: .5; transition: opacity .25s;
+}
+.card:hover, .card:focus-visible {
+  transform: translateY(-3px); background: var(--card-hi);
+  border-color: color-mix(in srgb, var(--c) 55%, transparent);
+  box-shadow: 0 14px 40px -12px color-mix(in srgb, var(--c) 45%, transparent);
+  outline: none;
+}
+.card:hover::after { opacity: 1; }
+.astro { --c: var(--astro); } .phys { --c: var(--phys); } .chem { --c: var(--chem); } .bio { --c: var(--bio); }
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; position: relative; z-index: 1; }
+.ico {
+  width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center;
+  font-size: 22px; background: color-mix(in srgb, var(--c) 16%, rgba(10, 14, 30, .8));
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+}
+.card h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.card p { margin: 0 0 14px; color: var(--sub); font-size: 14px; position: relative; z-index: 1; flex: 1; }
+.meta { display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; font-size: 12px; }
+.lib {
+  padding: 2px 9px; border-radius: 999px; font-weight: 500;
+  border: 1px solid currentColor;
+}
+.lib.b { color: var(--babylon); } .lib.t { color: var(--three); }
+.new { color: #ffe28a; font-weight: 700; letter-spacing: .04em; }
+.go { margin-left: auto; color: var(--dim); transition: color .2s, transform .2s; }
+.card:hover .go { color: var(--c); transform: translateX(3px); }
+
+footer { margin-top: 64px; text-align: center; color: var(--dim); font-size: 13px; }
+footer p { margin: 4px 0; }
+
+@media (max-width: 520px) {
+  .wrap { padding: 0 16px 60px; }
+  .chip { padding: 6px 12px; font-size: 13px; }
+  header { padding-top: 48px; }
+  .grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .card, .go { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="glow"></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Babylon.js · three.js</div>
+    <h1>3D 과학 실험실</h1>
+    <p class="lead">브라우저에서 바로 돌려 보는 과학 시뮬레이션 모음입니다. 설치 없이 열고, 마우스로 돌려 보고, 값을 바꿔 보세요.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <nav id="filters" aria-label="분야 고르기"></nav>
+
+  <main id="list"></main>
+
+  <footer>
+    <p>모두 정적 페이지라 서버에 아무 정보도 보내지 않습니다. 크롬·엣지에서 가장 잘 보입니다.</p>
+    <p>일부는 GPU를 많이 써서 오래된 컴퓨터나 휴대폰에서는 느릴 수 있습니다.</p>
+  </footer>
+</div>
+
+<script>
+const CATS = [
+  { id: "astro", name: "천문 · 우주", icon: "🪐" },
+  { id: "phys",  name: "물리",       icon: "⚛️" },
+  { id: "chem",  name: "화학",       icon: "🧪" },
+  { id: "bio",   name: "생물 · 복잡계", icon: "🐦" },
+];
+const B = "Babylon.js", T = "three.js";
+const P = [
+  { c: "astro", i: "☀️", n: "태양계 3D", l: B, u: "https://infgrp.github.io/solar-system-3d/", isNew: true,
+    d: "실제 궤도 요소와 자전으로 움직이는 태양과 여덟 행성. 행성을 누르면 다가가 질량·부피 같은 물리량을 보여 줍니다." },
+  { c: "astro", i: "🕳️", n: "강착원반 블랙홀", l: B, u: "https://infgrp.github.io/accretion-disk-3d/", isNew: true,
+    d: "슈바르츠실트·커 블랙홀을 골라 봅니다. 빛의 휘어짐, 원반 회전의 도플러 효과, 중력 적색편이를 화소마다 계산합니다." },
+  { c: "astro", i: "💫", n: "블랙홀 조석 파괴", l: T, u: "https://infgrp.github.io/tde-sim/", isNew: true,
+    d: "별이 블랙홀 곁을 지나며 찢어지고, 되돌아온 기체가 강착원반이 되는 과정. 입자 26만 개가 측지선을 따라 움직입니다." },
+  { c: "astro", i: "🌞", n: "태양 플레어", l: B, u: "https://infgrp.github.io/solar-flare/",
+    d: "엇갈린 자기력선이 다시 이어지며(자기 재결합) 에너지를 터뜨리는 태양 플레어. WebGPU로 자기장을 계산합니다." },
+  { c: "astro", i: "✨", n: "별의 핵융합", l: T, u: "https://infgrp.github.io/stellar-fusion/",
+    d: "별의 중심에서 수소가 헬륨이 되는 p-p 연쇄와 CNO 순환을 입자로 따라갑니다." },
+  { c: "astro", i: "🔭", n: "초신성 중력 렌즈", l: T, u: "https://infgrp.github.io/supernova-gravitational-lensing/",
+    d: "초신성 폭발의 빛이 중력 렌즈로 휘어 두 상이 서로 다른 시각에 도착하고, 아인슈타인 고리가 생깁니다." },
+  { c: "astro", i: "🌌", n: "나선 은하", l: T, u: "https://infgrp.github.io/milky-way-simulation/",
+    d: "암흑 물질이 만드는 회전 곡선과 밀도파 나선팔을 보여 주는 나선 은하." },
+  { c: "astro", i: "🔆", n: "최적 수송 커스틱스", l: B, u: "https://infgrp.github.io/caustics-ot/",
+    d: "유리판 표면을 설계해 햇빛이 바닥에 원하는 그림을 그리도록 모읍니다(최적 수송 문제)." },
+  { c: "phys", i: "🧲", n: "가상 물리 실험실", l: "React + " + T, u: "https://physics-lab.infgrp.workers.dev",
+    d: "고등학교 물리 실험 12가지를 화면 속 실험대에서 해 봅니다." },
+  { c: "phys", i: "🔍", n: "3D 광학 실험실", l: T, u: "https://infgrp.github.io/lens-optics-3d/",
+    d: "렌즈·거울·프리즘·망원경에서 빛살이 굴절하고 반사하는 경로를 추적합니다." },
+  { c: "phys", i: "⚡", n: "발전소 원리 탐구", l: B, u: "https://infgrp.github.io/power-plant-3d/",
+    d: "화력·원자력·풍력·파력·조력·태양광 발전과 전자기 유도를 3차원 모형으로 살펴봅니다." },
+  { c: "phys", i: "🫧", n: "음파 발광", l: B, u: "https://infgrp.github.io/sonoluminescence/",
+    d: "소리로 거품 하나를 쥐어짜 순간적으로 빛이 나는 소노루미네선스. 붕괴·섬광·충격파를 느린 화면으로 봅니다." },
+  { c: "phys", i: "🌀", n: "이중 진자 카오스", l: T, u: "https://infgrp.github.io/double-pendulum-chaos/",
+    d: "거의 같은 조건에서 출발한 이중 진자 500개가 찢어지듯 흩어지는 카오스." },
+  { c: "phys", i: "〰️", n: "진자 파동", l: T, u: "https://infgrp.github.io/pendulum-wave/",
+    d: "길이가 조금씩 다른 진자들이 뱀처럼 춤추다 다시 한 줄로 모입니다." },
+  { c: "chem", i: "🧬", n: "3D 주기율표 · 원자 구조", l: B, u: "https://infgrp.github.io/periodic-table-3d/",
+    d: "원소를 누르면 원자 모형이 펼쳐지고, 던지면 제자리로 돌아옵니다." },
+  { c: "chem", i: "⚗️", n: "분자 반응실", l: B, u: "https://infgrp.github.io/reaction-lab-3d/",
+    d: "화학 반응 26가지에서 결합이 끊어지고 새로 이어지는 순간을 봅니다." },
+  { c: "bio", i: "🐟", n: "3D 보이드 군집", l: T, u: "https://infgrp.github.io/boids-3d/",
+    d: "분리·정렬·응집 세 규칙만으로 새 떼와 물고기 떼처럼 무리 짓는 모습." },
+  { c: "bio", i: "🐦", n: "찌르레기 떼", l: T, u: "https://infgrp.github.io/murmuration-ergodic/",
+    d: "노을 속 찌르레기 떼를 GPU로 움직이고, 시간 평균과 앙상블 평균을 비교하는 에르고딕 검정을 합니다." },
+  { c: "bio", i: "🪸", n: "3D 미분 성장", l: "React Three Fiber", u: "https://infgrp.github.io/differential-growth-3d/",
+    d: "가장자리가 더 빨리 자라면서 산호·상추처럼 주름진 생물 모양이 생기는 과정." },
+];
+
+const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const list = document.getElementById("list");
+for (const cat of CATS) {
+  const items = P.filter((p) => p.c === cat.id);
+  const sec = document.createElement("section");
+  sec.id = cat.id; sec.dataset.cat = cat.id;
+  sec.innerHTML = `<div class="sec-head"><h2>${cat.icon} ${cat.name}</h2><span class="count">${items.length}개</span><span class="bar"></span></div>
+    <div class="grid">${items.map((p) => `
+      <a class="card ${p.c}" href="${p.u}" target="_blank" rel="noopener">
+        <div class="top"><div class="ico" aria-hidden="true">${p.i}</div><h3>${esc(p.n)}</h3></div>
+        <p>${esc(p.d)}</p>
+        <div class="meta"><span class="lib ${p.l === B ? "b" : "t"}">${esc(p.l)}</span>${p.isNew ? '<span class="new">NEW</span>' : ""}<span class="go">열기 →</span></div>
+      </a>`).join("")}</div>`;
+  list.appendChild(sec);
+}
+
+const nB = P.filter((p) => p.l === B).length;
+document.getElementById("stats").innerHTML =
+  `<span class="stat"><b>${P.length}</b>개 프로젝트</span><span class="stat">Babylon.js <b>${nB}</b></span><span class="stat">three.js <b>${P.length - nB}</b></span>`;
+
+const nav = document.getElementById("filters");
+const chips = [{ id: "all", name: "전체" }, ...CATS];
+nav.innerHTML = chips.map((c) => `<button class="chip" data-f="${c.id}" aria-pressed="${c.id === "all"}">${c.icon ? c.icon + " " : ""}${c.name}</button>`).join("");
+nav.addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const f = b.dataset.f;
+  nav.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  list.querySelectorAll("section").forEach((s) => { s.hidden = f !== "all" && s.dataset.cat !== f; });
+});
+
+// 반짝이는 별 배경
+(() => {
+  const cv = document.getElementById("sky"), cx = cv.getContext("2d");
+  let W, H, stars = [];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function resize() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
+    cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
+    const n = Math.round(innerWidth * innerHeight / 3200);
+    stars = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H, r: (Math.random() ** 3 * 1.4 + 0.3) * d,
+      a: Math.random() * 0.7 + 0.2, f: Math.random() * 2 + 0.5, p: Math.random() * 6.28,
+      h: Math.random() < 0.15 ? "255,210,170" : Math.random() < 0.3 ? "180,200,255" : "255,255,255",
+    }));
+  }
+  function draw(t) {
+    cx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      const a = still ? s.a : s.a * (0.65 + 0.35 * Math.sin(t / 1000 * s.f + s.p));
+      cx.fillStyle = `rgba(${s.h},${a})`;
+      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill();
+    }
+    if (!still) requestAnimationFrame(draw);
+  }
+  addEventListener("resize", () => { resize(); if (still) draw(0); });
+  resize(); requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
