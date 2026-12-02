@@ -79,6 +79,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .item a:hover { color: var(--ink); }
 .new { color: #ffe28a; font-size: 10px; font-weight: 700; margin-left: 5px; }
 
+#lab { position: fixed; inset: 0; z-index: 20; background: #03050c; display: none; }
+#lab.show { display: block; }
+#lab iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #03050c; }
+#labBar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 2; }
+#labBar button, #labBar a { padding: 10px 18px; border-radius: 999px; font: 700 15px "Noto Sans KR", sans-serif; color: #fff;
+  text-decoration: none; cursor: pointer; background: rgba(10,14,30,.72); border: 1px solid rgba(255,255,255,.28);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 22px rgba(0,0,0,.45); }
+#labBar #labBack { background: var(--c, #ffb35c); color: #0a0d1c; border-color: transparent; }
+#labBar a { font-weight: 500; font-size: 13px; }
 #load { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9; background: var(--bg); transition: opacity .6s; }
 #load div { text-align: center; color: var(--sub); }
 #load b { display: block; font-family: "Gowun Batang", serif; font-size: 30px; color: var(--ink); margin-bottom: 8px; }
@@ -114,13 +123,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 <div id="room" class="glass" role="dialog" aria-live="polite">
   <div class="row"><span class="ico" id="rIco"></span><div><h2 id="rName"></h2><div class="lib" id="rLib"></div></div></div>
   <p id="rDesc"></p>
-  <div class="btns"><a class="go" id="rGo" target="_blank" rel="noopener">▶ 실험실 열기</a><button class="back" id="rBack">← 복도로 나가기</button></div>
+  <div class="btns"><a class="go" id="rGo">▶ 실험실 열기</a><button class="back" id="rBack">← 복도로 나가기</button></div>
 </div>
 
 <aside id="list" class="glass" aria-label="전체 목록">
   <header><h3>전체 목록</h3><button class="x" id="listX">닫기</button></header>
   <div id="listBody"></div>
 </aside>
+
+<div id="lab" role="dialog" aria-label="실험실">
+  <div id="labBar"><button id="labBack">← 복도로 나가기</button><a id="labTab" target="_blank" rel="noopener">새 탭 ↗</a></div>
+  <iframe id="labFrame" title="실험실" allow="fullscreen; autoplay; xr-spatial-tracking; camera; microphone; accelerometer; gyroscope" allowfullscreen></iframe>
+</div>
 
 <div id="load"><div><b>3D 과학 실험실</b>복도의 불을 켜는 중…</div></div>
 <div id="nogl"></div>
@@ -197,7 +211,7 @@ for (const cat of CATS) {
   sec.style.setProperty("--c", cat.color);
   sec.innerHTML = `<h4>${cat.icon} ${cat.name} · ${items.length}</h4>` + items.map(({ p, k }) =>
     `<div class="item"><span class="i">${p.i}</span><div class="t"><button data-k="${k}">${p.n}${p.isNew ? '<span class="new">NEW</span>' : ""}</button>
-     <small>${p.l}</small></div><a href="${p.u}" target="_blank" rel="noopener">바로 열기 ↗</a></div>`).join("");
+     <small>${p.l}</small></div><a href="${p.u}" data-lab="${k}">바로 열기 ↗</a></div>`).join("");
   listBody.appendChild(sec);
 }
 const nB = P.filter((p) => p.l === B).length;
@@ -606,6 +620,7 @@ async function moveTo(pos, yaw1, pitch1, ms) {
 }
 
 const roomUI = document.getElementById("room");
+let roomK = -1;
 const btnExit = document.getElementById("btnExit");
 function setMode(m) { mode = m; autoSince = m === "auto" ? performance.now() : 0; btnExit.style.display = m === "walk" ? "none" : ""; }
 function showRoomUI(k) {
@@ -614,7 +629,7 @@ function showRoomUI(k) {
   document.getElementById("rName").textContent = p.n;
   document.getElementById("rLib").textContent = `${cat.icon} ${cat.name} · ${p.l}`;
   document.getElementById("rDesc").textContent = p.d;
-  const go = document.getElementById("rGo"); go.href = p.u;
+  const go = document.getElementById("rGo"); go.href = p.u; roomK = k;
   roomUI.style.setProperty("--c", cat.color);
   roomUI.classList.add("show");
   try { history.replaceState(null, "", "#" + slug(p)); } catch (e) { /* 무시 */ }
@@ -660,6 +675,28 @@ async function exitRoom(force = false) {
 }
 const slug = (p) => p.u.replace(/\/$/, "").split("/").pop().replace(/\..*$/, "");
 document.getElementById("rBack").onclick = () => exitRoom();
+// 실험실은 갤러리 안에서 전체 화면으로 열고, 위쪽 화살표로 언제든 복도로 돌아온다
+const lab = document.getElementById("lab"), labFrame = document.getElementById("labFrame");
+let labOpen = false;
+function openLab(k) {
+  const p = P[k]; if (!p) return;
+  lab.style.setProperty("--c", catOf(p.c).color);
+  document.getElementById("labTab").href = p.u;
+  labFrame.src = p.u; lab.classList.add("show"); labOpen = true;
+  try { history.pushState({ lab: k }, "", "#" + slug(p) + "/lab"); } catch (e) { /* 무시 */ }
+}
+function closeLab(fromPop = false) {
+  if (!labOpen) return;
+  labOpen = false; lab.classList.remove("show"); labFrame.src = "about:blank";
+  if (!fromPop) { try { history.back(); } catch (e) { /* 무시 */ } }
+  if (mode === "room") exitRoom(); else if (mode === "auto" && curDoor) exitRoom(true);
+}
+addEventListener("popstate", () => { if (labOpen) closeLab(true); });
+document.getElementById("labBack").onclick = () => closeLab();
+document.getElementById("rGo").addEventListener("click", (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // 새 탭 열기는 그대로 둔다
+  e.preventDefault(); openLab(roomK);
+});
 btnExit.onclick = () => exitRoom(mode === "auto");   // 이동이 멈춘 듯하면 강제로라도 나온다
 document.getElementById("btnHome").onclick = async () => {
   if (mode === "room") await exitRoom();
@@ -668,6 +705,8 @@ document.getElementById("btnHome").onclick = async () => {
   setMode("auto"); await moveTo(new THREE.Vector3(0, EYE, Z_START - 0.5), 0, -0.02, 1400); setMode("walk");
 };
 listBody.addEventListener("click", async (e) => {
+  const a = e.target.closest("a[data-lab]");
+  if (a && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); toggleList(false); openLab(+a.dataset.lab); return; }
   const b = e.target.closest("button[data-k]"); if (!b) return;
   const k = +b.dataset.k;
   toggleList(false);
@@ -677,7 +716,7 @@ listBody.addEventListener("click", async (e) => {
 addEventListener("keydown", (e) => {
   keys[e.code] = true;
   if (e.code === "Escape" || e.code === "Backspace") {
-    if (list.classList.contains("show")) toggleList(false); else exitRoom(mode === "auto");
+    if (labOpen) closeLab(); else if (list.classList.contains("show")) toggleList(false); else exitRoom(mode === "auto");
   }
 });
 addEventListener("keyup", (e) => { keys[e.code] = false; });
@@ -778,7 +817,7 @@ function frame() {
     if (pa[i * 3 + 1] > H) pa[i * 3 + 1] = 0;
   }
   dustGeo.attributes.position.needsUpdate = true;
-  composer.render();
+  if (!labOpen) composer.render();   // 실험실이 열려 있으면 복도는 그리지 않는다
   requestAnimationFrame(frame);
 }
 addEventListener("resize", () => {
