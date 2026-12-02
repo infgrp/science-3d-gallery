@@ -692,6 +692,12 @@ function closeLab(fromPop = false) {
   if (mode === "room") exitRoom(); else if (mode === "auto" && curDoor) exitRoom(true);
 }
 addEventListener("popstate", () => { if (labOpen) closeLab(true); });
+// 실험실이 전체 화면일 때 그 안의 '복도로' 버튼이 보내는 신호
+addEventListener("message", (e) => {
+  if (!labOpen || e.source !== labFrame.contentWindow || !e.data || e.data.type !== "gallery-close-lab") return;
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (x) { /* 무시 */ }
+  closeLab();
+});
 document.getElementById("labBack").onclick = () => closeLab();
 document.getElementById("rGo").addEventListener("click", (e) => {
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // 새 탭 열기는 그대로 둔다
