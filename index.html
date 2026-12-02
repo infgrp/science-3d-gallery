@@ -211,7 +211,7 @@ for (const cat of CATS) {
   sec.style.setProperty("--c", cat.color);
   sec.innerHTML = `<h4>${cat.icon} ${cat.name} · ${items.length}</h4>` + items.map(({ p, k }) =>
     `<div class="item"><span class="i">${p.i}</span><div class="t"><button data-k="${k}">${p.n}${p.isNew ? '<span class="new">NEW</span>' : ""}</button>
-     <small>${p.l}</small></div><a href="${p.u}" data-lab="${k}">바로 열기 ↗</a></div>`).join("");
+     <small>${p.l}</small></div><a href="${p.u}?from=gallery" data-lab="${k}">바로 열기 ↗</a></div>`).join("");
   listBody.appendChild(sec);
 }
 const nB = P.filter((p) => p.l === B).length;
@@ -629,7 +629,7 @@ function showRoomUI(k) {
   document.getElementById("rName").textContent = p.n;
   document.getElementById("rLib").textContent = `${cat.icon} ${cat.name} · ${p.l}`;
   document.getElementById("rDesc").textContent = p.d;
-  const go = document.getElementById("rGo"); go.href = p.u; roomK = k;
+  const go = document.getElementById("rGo"); go.href = p.u + "?from=gallery"; roomK = k;
   roomUI.style.setProperty("--c", cat.color);
   roomUI.classList.add("show");
   try { history.replaceState(null, "", "#" + slug(p)); } catch (e) { /* 무시 */ }
@@ -681,7 +681,7 @@ let labOpen = false;
 function openLab(k) {
   const p = P[k]; if (!p) return;
   lab.style.setProperty("--c", catOf(p.c).color);
-  document.getElementById("labTab").href = p.u;
+  document.getElementById("labTab").href = p.u + "?from=gallery";
   labFrame.src = p.u; lab.classList.add("show"); labOpen = true;
   try { history.pushState({ lab: k }, "", "#" + slug(p) + "/lab"); } catch (e) { /* 무시 */ }
 }
