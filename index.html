@@ -217,6 +217,8 @@ const P = [
     d: "골격근을 근육 섬유 다발에서 근절까지 확대해 보고, 활주설에 따른 A대·I대·H대 길이 변화, 교차 다리 회로, 신경근 접합부에서 수축까지를 3D로 살펴봅니다." },
   { c: "bio", i: "🛡️", n: "면역 실험실", l: B, u: "https://infgrp.github.io/immune-3d/", isNew: true,
     d: "상처에 생긴 염증 반응과 식세포 작용, 항원 제시부터 항체·세포독성 T 림프구까지의 특이적 방어, 1차·2차 면역 반응 그래프, 응집 반응으로 하는 혈액형 판정을 3D로 살펴봅니다." },
+  { c: "bio", i: "🌿", n: "광합성과 세포 호흡 실험실", l: B, u: "https://infgrp.github.io/photo-respiration-3d/", isNew: true,
+    d: "엽록체의 명반응과 캘빈 회로, 미토콘드리아의 해당 과정·TCA 회로·전자 전달계를 탄소 원자와 전자, H⁺의 움직임으로 따라가며 ATP가 만들어지고 쓰이는 과정을 3D로 살펴봅니다." },
   { c: "bio", i: "🐟", n: "3D 보이드 군집", l: T, u: "https://infgrp.github.io/boids-3d/",
     d: "분리·정렬·응집 세 규칙만으로 새 떼와 물고기 떼처럼 무리 짓는 모습." },
   { c: "bio", i: "🐦", n: "찌르레기 떼", l: T, u: "https://infgrp.github.io/murmuration-ergodic/",
@@ -966,6 +968,22 @@ const ART = {
     glowOff(g);
     for (const [x, y] of [[96, -86], [120, -60], [40, -98]]) Y(x, y, 0.3, 10, "rgba(159,216,255,.6)");
     arrow(g, -118, 98, -20, 98, "#ffc94a", 3, 10); arrow(g, 20, 98, 118, 98, "#ffc94a", 3, 10);
+  },
+  "photo-respiration-3d"(g) {
+    // 왼쪽: 엽록체(그라나) / 오른쪽: 미토콘드리아(크리스타) / 사이: 물질 순환, 위: 빛
+    for (let k = 0; k < 4; k++) { g.strokeStyle = "rgba(255,226,122,.75)"; g.lineWidth = 3; g.beginPath(); g.moveTo(-128 + k * 14, -132); g.lineTo(-92 + k * 14, -64); g.stroke(); }
+    disc(g, -128, -128, 16, "#ffe27a");
+    glowOn(g, "#7be38a", 12);
+    g.fillStyle = "rgba(120,220,140,.35)"; g.strokeStyle = "#8fe39a"; g.lineWidth = 3; g.beginPath(); g.ellipse(-62, -10, 58, 34, -0.15, 0, TAU); g.fill(); g.stroke(); glowOff(g);
+    for (const [x, y] of [[-96, -6], [-76, -14], [-56, -8], [-36, -16], [-20, -8]]) for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? "#2fbf5a" : "#1f9e4a"; g.fillRect(x - 8, y - 10 + k * 6, 16, 4.5); }
+    glowOn(g, "#ff9a72", 12);
+    g.fillStyle = "rgba(255,150,110,.3)"; g.strokeStyle = "#ff8a62"; g.lineWidth = 3; g.beginPath(); g.ellipse(70, 34, 56, 30, 0.12, 0, TAU); g.fill(); g.stroke(); glowOff(g);
+    g.strokeStyle = "#ffc08a"; g.lineWidth = 2.4; g.beginPath();
+    for (let i = 0; i <= 120; i++) { const t = (i / 120) * TAU, w = 1 - 0.32 * Math.max(0, Math.cos(7 * t)) ** 8; const x = 70 + Math.cos(t) * 48 * w, y = 34 + Math.sin(t) * 23 * w; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.closePath(); g.stroke();
+    arrow(g, -10, -40, 34, -6, "#fff0a0", 3, 10); arrow(g, 28, 70, -24, 34, "#7fe7ff", 3, 10);
+    label(g, "C₆H₁₂O₆ · O₂", 14, -50, "#fff0a0", "600 15px sans-serif"); label(g, "CO₂ · H₂O", -8, 82, "#7fe7ff", "600 15px sans-serif");
+    for (let k = 0; k < 3; k++) { const x = 92 + k * 6, y = 98 - k * 4; disc(g, x - 14, y, 6, "#5f8bff"); for (let j = 0; j < 3; j++) disc(g, x + j * 9, y + 2, 4, "#ffb02e"); }
   },
   // ── 공학 ──
   "car-engine-3d"(g) {
