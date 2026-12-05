@@ -98,6 +98,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 22px rgba(0,0,0,.45); }
 #labBar #labBack { background: var(--c, #ffb35c); color: #0a0d1c; border-color: transparent; }
 #labBar a { font-weight: 500; font-size: 13px; }
+#labBar { touch-action: none; user-select: none; -webkit-user-select: none; }
+#labBar.moved { transform: none; }
+#labBar.drag, #labBar.drag * { cursor: grabbing !important; }
+#labBar #labGrip { display: grid; place-items: center; width: 34px; padding: 0; border-radius: 999px; cursor: grab; color: #fff;
+  font-size: 18px; line-height: 1; background: rgba(10,14,30,.72); border: 1px solid rgba(255,255,255,.28);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 22px rgba(0,0,0,.45); }
+#lab.dragging iframe { pointer-events: none; }
 #load { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9; background: var(--bg); transition: opacity .6s; }
 #load div { text-align: center; color: var(--sub); }
 #load b { display: block; font-family: "Gowun Batang", serif; font-size: 30px; color: var(--ink); margin-bottom: 8px; }
@@ -143,7 +150,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 </aside>
 
 <div id="lab" role="dialog" aria-label="실험실">
-  <div id="labBar"><button id="labBack">← 복도로 나가기</button><a id="labTab" target="_blank" rel="noopener">새 탭 ↗</a></div>
+  <div id="labBar"><span id="labGrip" title="끌어서 옮기기 · 두 번 누르면 제자리로">⠿</span><button id="labBack">← 복도로 나가기</button><a id="labTab" target="_blank" rel="noopener">새 탭 ↗</a></div>
   <iframe id="labFrame" title="실험실" allow="fullscreen; autoplay; xr-spatial-tracking; camera; microphone; accelerometer; gyroscope" allowfullscreen></iframe>
 </div>
 
@@ -1282,6 +1289,7 @@ function openLab(k) {
   lab.style.setProperty("--c", catOf(p.c).color);
   document.getElementById("labTab").href = p.u + "?from=gallery";
   labFrame.src = p.u; lab.classList.add("show"); labOpen = true;
+  restoreBar();
   try { history.pushState({ lab: k }, "", "#" + slug(p) + "/lab"); } catch (e) { /* 무시 */ }
 }
 function closeLab(fromPop = false) {
@@ -1298,6 +1306,53 @@ addEventListener("message", (e) => {
   closeLab();
 });
 document.getElementById("labBack").onclick = () => closeLab();
+// 복도로 나가기 막대는 끌어서 옮길 수 있다 (실험실의 탭·버튼을 가릴 때). 자리는 기억하고, ⠿를 두 번 누르면 제자리
+const labBar = document.getElementById("labBar"), BAR_KEY = "gallery-labbar-pos";
+function placeBar(fx, fy) {   // fx, fy: 화면 너비·높이에 대한 비율 (창 크기가 바뀌어도 비슷한 자리)
+  const r = labBar.getBoundingClientRect();
+  const x = Math.min(Math.max(4, fx * innerWidth), innerWidth - r.width - 4);
+  const y = Math.min(Math.max(4, fy * innerHeight), innerHeight - r.height - 4);
+  labBar.classList.add("moved"); labBar.style.left = x + "px"; labBar.style.top = y + "px";
+}
+function restoreBar() {
+  let v = null; try { v = JSON.parse(localStorage.getItem(BAR_KEY) || "null"); } catch (e) { /* 무시 */ }
+  if (v && isFinite(v.fx) && isFinite(v.fy)) placeBar(v.fx, v.fy);
+  else { labBar.classList.remove("moved"); labBar.style.left = labBar.style.top = ""; }
+}
+let barDrag = null, barMoved = false;
+labBar.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  const r = labBar.getBoundingClientRect();
+  barDrag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, on: false };
+  barMoved = false;
+});
+addEventListener("pointermove", (e) => {
+  if (!barDrag || e.pointerId !== barDrag.id) return;
+  if (!barDrag.on) {
+    if (Math.hypot(e.clientX - barDrag.sx, e.clientY - barDrag.sy) < 6) return;   // 살짝 누른 것은 클릭
+    barDrag.on = true; barMoved = true; labBar.classList.add("drag"); lab.classList.add("dragging");
+    try { labBar.setPointerCapture(e.pointerId); } catch (x) { /* 무시 */ }
+  }
+  placeBar((e.clientX - barDrag.ox) / innerWidth, (e.clientY - barDrag.oy) / innerHeight);
+});
+function endBarDrag(e) {
+  if (!barDrag || e.pointerId !== barDrag.id) return;
+  if (barDrag.on) {
+    const r = labBar.getBoundingClientRect();
+    try { localStorage.setItem(BAR_KEY, JSON.stringify({ fx: r.left / innerWidth, fy: r.top / innerHeight })); } catch (x) { /* 무시 */ }
+  }
+  barDrag = null; labBar.classList.remove("drag"); lab.classList.remove("dragging");
+  setTimeout(() => { barMoved = false; }, 0);   // 끌기 바로 뒤의 클릭 한 번만 막는다
+}
+addEventListener("pointerup", endBarDrag); addEventListener("pointercancel", endBarDrag);
+labBar.addEventListener("click", (e) => {   // 끌고 난 뒤의 클릭은 버튼·링크로 보내지 않는다
+  if (barMoved) { e.preventDefault(); e.stopPropagation(); barMoved = false; }
+}, true);
+document.getElementById("labGrip").addEventListener("dblclick", () => {
+  try { localStorage.removeItem(BAR_KEY); } catch (x) { /* 무시 */ }
+  restoreBar();
+});
+addEventListener("resize", () => { if (labOpen) restoreBar(); });
 document.getElementById("rGo").addEventListener("click", (e) => {
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // 새 탭 열기는 그대로 둔다
   e.preventDefault(); openLab(roomK);
