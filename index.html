@@ -210,6 +210,8 @@ const P = [
     d: "사이클로이드 경주로, 직접 그린 곡선 다듬기, 구름원의 접선, 하위헌스 진자의 등시성까지 — 가장 빠른 내리막을 탐구합니다." },
   { c: "phys", i: "🎯", n: "원자 모형의 역사", l: B, u: "https://infgrp.github.io/atom-model-history-3d/", isNew: true,
     d: "러더포드의 α 입자 산란과 원자핵, 보어 모형과 수소의 선 스펙트럼, 드브로이 물질파와 전자의 간섭, 오비탈과 전자 구름 — 원자 모형이 무엇을 설명했고 어디서 막혔는지 차례로 봅니다." },
+  { c: "phys", i: "💡", n: "광전 효과", l: B, u: "https://infgrp.github.io/photoelectric-effect-3d/", isNew: true,
+    d: "검전기와 아연판, 광전관과 정지 전압, 아인슈타인의 광양자설, 직접 재어 구하는 플랑크 상수, 광전자 증배관과 이미지 센서까지 — 빛이 알갱이라는 증거를 봅니다." },
   { c: "chem", i: "⚛️", n: "3D 주기율표 · 원자 구조", l: B, u: "https://infgrp.github.io/periodic-table-3d/",
     d: "원소를 누르면 원자 모형이 펼쳐지고, 던지면 제자리로 돌아옵니다." },
   { c: "chem", i: "⚗️", n: "분자 반응실", l: B, u: "https://infgrp.github.io/reaction-lab-3d/",
@@ -782,6 +784,17 @@ const ART = {
     for (let i = 0; i <= 60; i++) { const u = i / 60, x = 72 + u * 62, y = -20 - u * 62, s = Math.sin(u * TAU * 4) * 9; i ? g.lineTo(x + s * 0.7, y + s * 0.7) : g.moveTo(x, y); }
     g.stroke(); glowOff(g);
     label(g, "1911 → 1926", 0, 140, "#a9c4e8", "600 18px sans-serif");
+  },
+  "photoelectric-effect-3d"(g) {
+    // 왼쪽 위에서 보라 빛알이 금속판에 닿고, 오른쪽으로 광전자가 튀어나온다 / 아래: 빨간 빛알은 튕겨 나간다
+    g.fillStyle = "#9aa8bc"; g.fillRect(-120, 20, 150, 26); g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(-120, 20, 150, 5);
+    const wave = (x0, y0, x1, y1, col, n) => { glowOn(g, col, 12); g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), px = -dy / L, py = dx / L;
+      for (let i = 0; i <= 80; i++) { const u = i / 80, s = Math.sin(u * TAU * n) * 8 * Math.sin(Math.PI * u); const x = x0 + dx * u + px * s, y = y0 + dy * u + py * s; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); glowOff(g); };
+    wave(-150, -130, -60, 14, "#b98cff", 7); wave(-110, -140, -30, 14, "#9d7bff", 7);
+    wave(-10, -120, 20, 14, "#ff4a3a", 4);
+    for (const [x, y, vx, vy] of [[-58, 14, 70, -70], [-30, 14, 95, -40], [-44, 14, 60, -105]]) { arrow(g, x, y, x + vx, y + vy, "#7fe7ff", 2.4, 9); glowOn(g, "#7fe7ff", 12); disc(g, x + vx, y + vy, 6, "#bff4ff"); glowOff(g); }
+    label(g, "E = hf", 72, -112, "#ffd24a", "700 22px sans-serif");
+    label(g, "1887 → 1905", 0, 140, "#a9c4e8", "600 18px sans-serif");
   },
   // ── 화학 ──
   "periodic-table-3d"(g) {
