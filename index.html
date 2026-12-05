@@ -213,6 +213,8 @@ const P = [
     d: "체세포 분열과 감수 분열의 각 시기를 3D 염색체로 보고, 골지체·핵막·미토콘드리아 같은 소기관이 분열 중 어떻게 되는지와 DNA 상대량 그래프로 핵상 변화를 살펴봅니다." },
   { c: "bio", i: "🧠", n: "뉴런 실험실", l: B, u: "https://infgrp.github.io/neuron-3d/", isNew: true,
     d: "뉴런의 구조, 막전위와 활동 전위, 말이집·민말이집 신경의 흥분 전도, 시냅스에서의 흥분 전달을 3D로 보고, 자극 후 지점마다 막전위를 계산해 봅니다." },
+  { c: "bio", i: "💪", n: "근육 실험실", l: B, u: "https://infgrp.github.io/muscle-3d/", isNew: true,
+    d: "골격근을 근육 섬유 다발에서 근절까지 확대해 보고, 활주설에 따른 A대·I대·H대 길이 변화, 교차 다리 회로, 신경근 접합부에서 수축까지를 3D로 살펴봅니다." },
   { c: "bio", i: "🐟", n: "3D 보이드 군집", l: T, u: "https://infgrp.github.io/boids-3d/",
     d: "분리·정렬·응집 세 규칙만으로 새 떼와 물고기 떼처럼 무리 짓는 모습." },
   { c: "bio", i: "🐦", n: "찌르레기 떼", l: T, u: "https://infgrp.github.io/murmuration-ergodic/",
@@ -904,6 +906,38 @@ const ART = {
     const sg = g.createRadialGradient(sx - 6, sy - 6, 3, sx, sy, 24); sg.addColorStop(0, "#ffd0ea"); sg.addColorStop(1, "#c0478a");
     blob(g, sx, sy, (t) => 23 + 3 * Math.sin(3 * t + 1)); g.fillStyle = sg; g.fill(); glowOff(g);
     disc(g, sx, sy, 8, "#6a2a5a");
+  },
+  "muscle-3d"(g) {
+    // 위: 가로무늬 근육 원섬유 띠 / 아래: 근절 안의 액틴·마이오신 필라멘트
+    const Zx = [-118, 0, 118], bandY = -92;
+    for (let k = 0; k < 2; k++) {
+      const x0 = Zx[k], x1 = Zx[k + 1], m = (x0 + x1) / 2;
+      g.fillStyle = "#f4c3cb"; g.fillRect(x0, bandY - 20, x1 - x0, 40);
+      g.fillStyle = "#b8344a"; g.fillRect(m - 34, bandY - 20, 68, 40);
+      g.fillStyle = "#d9687c"; g.fillRect(m - 12, bandY - 20, 24, 40);
+    }
+    g.fillStyle = "#6a3ab8"; for (const x of Zx) g.fillRect(x - 3, bandY - 24, 6, 48);
+    g.strokeStyle = "rgba(233,237,255,.5)"; g.lineWidth = 1.5; g.setLineDash([4, 5]);
+    for (const x of [-56, 56]) { g.beginPath(); g.moveTo(x - 2, bandY + 24); g.lineTo(x * 1.9, -38); g.stroke(); }
+    g.setLineDash([]);
+    const top = -20, gap = 26;
+    glowOn(g, "#ff8fb8", 6);
+    for (let i = 0; i < 5; i++) {   // 액틴(가는) — Z선에서 가운데로
+      const y = top + i * gap + gap / 2; if (i === 4) continue;
+      g.strokeStyle = "#ffb3c6"; g.lineWidth = 4;
+      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 122, y); g.lineTo(s * 30, y); g.stroke(); }
+    }
+    glowOff(g);
+    for (let i = 0; i < 4; i++) {   // 마이오신(굵은) + 머리
+      const y = top + i * gap;
+      g.strokeStyle = "#c0304e"; g.lineWidth = 9; g.lineCap = "round"; g.beginPath(); g.moveTo(-80, y + gap); g.lineTo(80, y + gap); g.stroke();
+      g.strokeStyle = "#ff7a96"; g.lineWidth = 3;
+      for (let x = -74; x <= 74; x += 12) { if (Math.abs(x) < 12) continue; const s = x < 0 ? -1 : 1, d = i % 2 ? 1 : -1;
+        g.beginPath(); g.moveTo(x, y + gap + d * 4); g.lineTo(x + s * 6, y + gap + d * 11); g.stroke(); }
+    }
+    g.fillStyle = "#6a3ab8"; for (const s of [-1, 1]) g.fillRect(s * 124 - 4, top - 6, 8, gap * 5 + 6);
+    g.fillStyle = "#ffd27a"; g.fillRect(-1.5, top + 6, 3, gap * 4);
+    arrow(g, -112, 124, -60, 124, "#7fe7ff", 3, 10); arrow(g, 112, 124, 60, 124, "#7fe7ff", 3, 10);
   },
   // ── 공학 ──
   "car-engine-3d"(g) {
