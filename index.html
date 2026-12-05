@@ -219,6 +219,8 @@ const P = [
     d: "상처에 생긴 염증 반응과 식세포 작용, 항원 제시부터 항체·세포독성 T 림프구까지의 특이적 방어, 1차·2차 면역 반응 그래프, 응집 반응으로 하는 혈액형 판정을 3D로 살펴봅니다." },
   { c: "bio", i: "🌿", n: "광합성과 세포 호흡 실험실", l: B, u: "https://infgrp.github.io/photo-respiration-3d/", isNew: true,
     d: "엽록체의 명반응과 캘빈 회로, 미토콘드리아의 해당 과정·TCA 회로·전자 전달계를 탄소 원자와 전자, H⁺의 움직임으로 따라가며 ATP가 만들어지고 쓰이는 과정을 3D로 살펴봅니다." },
+  { c: "bio", i: "❤️", n: "심장과 혈액 순환 실험실", l: B, u: "https://infgrp.github.io/heart-circulation-3d/", isNew: true,
+    d: "심장을 잘라 2심방 2심실과 판막을 보고, 심장 주기의 압력·부피·심전도 그래프, 폐순환과 온몸 순환, 동맥·정맥·모세 혈관의 구조와 물질 교환을 3D로 살펴봅니다." },
   { c: "bio", i: "🐟", n: "3D 보이드 군집", l: T, u: "https://infgrp.github.io/boids-3d/",
     d: "분리·정렬·응집 세 규칙만으로 새 떼와 물고기 떼처럼 무리 짓는 모습." },
   { c: "bio", i: "🐦", n: "찌르레기 떼", l: T, u: "https://infgrp.github.io/murmuration-ergodic/",
@@ -984,6 +986,26 @@ const ART = {
     arrow(g, -10, -40, 34, -6, "#fff0a0", 3, 10); arrow(g, 28, 70, -24, 34, "#7fe7ff", 3, 10);
     label(g, "C₆H₁₂O₆ · O₂", 14, -50, "#fff0a0", "600 15px sans-serif"); label(g, "CO₂ · H₂O", -8, 82, "#7fe7ff", "600 15px sans-serif");
     for (let k = 0; k < 3; k++) { const x = 92 + k * 6, y = 98 - k * 4; disc(g, x - 14, y, 6, "#5f8bff"); for (let j = 0; j < 3; j++) disc(g, x + j * 9, y + 2, 4, "#ffb02e"); }
+  },
+  "heart-circulation-3d"(g) {
+    // 가운데: 심장 단면(왼쪽 파랑, 오른쪽 빨강), 위: 대동맥궁·폐동맥, 아래: 심전도
+    g.lineCap = "round";
+    g.strokeStyle = "#5b7cff"; g.lineWidth = 16; g.beginPath(); g.moveTo(-40, -150); g.lineTo(-40, -40); g.stroke();
+    g.strokeStyle = "#6f8cff"; g.lineWidth = 15; g.beginPath(); g.moveTo(-6, -46); g.quadraticCurveTo(-14, -96, -70, -104); g.lineTo(-118, -100); g.moveTo(-14, -90); g.quadraticCurveTo(40, -104, 108, -92); g.stroke();
+    g.strokeStyle = "#ff4a5a"; g.lineWidth = 18; g.beginPath(); g.moveTo(14, -40); g.bezierCurveTo(10, -150, 90, -150, 84, -60); g.lineTo(84, 40); g.stroke();
+    glowOn(g, "#ff6a7a", 16);
+    const hp = () => { g.beginPath(); g.moveTo(-6, -58); g.bezierCurveTo(-60, -84, -112, -40, -96, 14); g.bezierCurveTo(-84, 56, -30, 92, 22, 118); g.bezierCurveTo(70, 84, 106, 34, 100, -10); g.bezierCurveTo(94, -60, 40, -84, -6, -58); g.closePath(); };
+    hp(); const hg = g.createRadialGradient(-10, -10, 10, 0, 10, 130); hg.addColorStop(0, "#ff9aa4"); hg.addColorStop(1, "#b8283c"); g.fillStyle = hg; g.fill(); glowOff(g);
+    g.save(); hp(); g.clip();
+    g.fillStyle = "rgba(70,96,220,.9)"; g.beginPath(); g.ellipse(-56, -24, 26, 22, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(-40, 30, 28, 36, -0.4, 0, TAU); g.fill();
+    g.fillStyle = "rgba(150,20,40,.92)"; g.beginPath(); g.ellipse(50, -24, 26, 22, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(34, 36, 28, 46, 0.35, 0, TAU); g.fill();
+    g.fillStyle = "#ffd0d6"; g.fillRect(-4, 0, 9, 96);
+    g.strokeStyle = "#ffffff"; g.lineWidth = 3.5; for (const [x, y, a] of [[-48, 4, 0.5], [44, 6, -0.5]]) { g.beginPath(); g.moveTo(x - 14, y - 8 * a); g.lineTo(x, y + 6); g.lineTo(x + 14, y + 8 * a); g.stroke(); }
+    g.restore();
+    for (const [x, y, c] of [[-56, -26, "#9fb4ff"], [-42, 30, "#9fb4ff"], [-34, 44, "#9fb4ff"], [48, -26, "#ff8a96"], [38, 40, "#ff8a96"], [30, 22, "#ff8a96"]]) disc(g, x, y, 5, c);
+    glowOn(g, "#7fe7ff", 10); g.strokeStyle = "#a8f0ff"; g.lineWidth = 3; g.beginPath();
+    const ek = [[-130, 140], [-62, 140], [-52, 132], [-42, 140], [-20, 140], [-14, 146], [-6, 92], [2, 154], [10, 140], [40, 140], [54, 128], [70, 140], [130, 140]];
+    ek.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); glowOff(g);
   },
   // ── 공학 ──
   "car-engine-3d"(g) {
