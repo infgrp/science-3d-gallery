@@ -212,6 +212,8 @@ const P = [
     d: "러더포드의 α 입자 산란과 원자핵, 보어 모형과 수소의 선 스펙트럼, 드브로이 물질파와 전자의 간섭, 오비탈과 전자 구름 — 원자 모형이 무엇을 설명했고 어디서 막혔는지 차례로 봅니다." },
   { c: "phys", i: "💡", n: "광전 효과", l: B, u: "https://infgrp.github.io/photoelectric-effect-3d/", isNew: true,
     d: "검전기와 아연판, 광전관과 정지 전압, 아인슈타인의 광양자설, 직접 재어 구하는 플랑크 상수, 광전자 증배관과 이미지 센서까지 — 빛이 알갱이라는 증거를 봅니다." },
+  { c: "phys", i: "🔴", n: "레이저의 원리", l: B, u: "https://infgrp.github.io/laser-principle-3d/", isNew: true,
+    d: "흡수·자발 방출·유도 방출, 밀도 반전과 펌핑, 메이먼의 루비 레이저와 공진기, 레이저 빛의 네 가지 특징, 펌핑과 거울을 바꿔 직접 켜 보는 레이저까지 — 빛이 어떻게 불어나는지 봅니다." },
   { c: "chem", i: "⚛️", n: "3D 주기율표 · 원자 구조", l: B, u: "https://infgrp.github.io/periodic-table-3d/",
     d: "원소를 누르면 원자 모형이 펼쳐지고, 던지면 제자리로 돌아옵니다." },
   { c: "chem", i: "⚗️", n: "분자 반응실", l: B, u: "https://infgrp.github.io/reaction-lab-3d/",
@@ -795,6 +797,22 @@ const ART = {
     for (const [x, y, vx, vy] of [[-58, 14, 70, -70], [-30, 14, 95, -40], [-44, 14, 60, -105]]) { arrow(g, x, y, x + vx, y + vy, "#7fe7ff", 2.4, 9); glowOn(g, "#7fe7ff", 12); disc(g, x + vx, y + vy, 6, "#bff4ff"); glowOff(g); }
     label(g, "E = hf", 72, -112, "#ffd24a", "700 22px sans-serif");
     label(g, "1887 → 1905", 0, 140, "#a9c4e8", "600 18px sans-serif");
+  },
+  "laser-principle-3d"(g) {
+    // 두 거울 사이의 루비 막대, 안에서 오가는 빛, 오른쪽 부분 반사 거울로 나가는 레이저 빛 / 위: 유도 방출 쌍둥이 빛알
+    const r = aRng(7);
+    g.fillStyle = "#c8d4e6"; g.fillRect(-132, -20, 8, 76); g.fillStyle = "rgba(170,220,255,.6)"; g.fillRect(56, -20, 6, 76);
+    const rg = g.createLinearGradient(0, -2, 0, 40); rg.addColorStop(0, "rgba(255,120,150,.75)"); rg.addColorStop(1, "rgba(150,20,50,.75)");
+    g.fillStyle = rg; g.beginPath(); g.roundRect(-112, -2, 158, 40, 8); g.fill();
+    for (let i = 0; i < 46; i++) disc(g, -106 + r() * 146, 2 + r() * 32, 2.2, r() < 0.7 ? "#ffb347" : "#7fa8d8");
+    glowOn(g, "#ff3030", 14); g.strokeStyle = "#ff4040"; g.lineWidth = 3; g.beginPath(); g.moveTo(-124, 18); g.lineTo(56, 18); g.stroke();
+    g.lineWidth = 7; g.beginPath(); g.moveTo(62, 18); g.lineTo(136, 18); g.stroke(); glowOff(g);
+    g.strokeStyle = "rgba(230,236,250,.8)"; g.lineWidth = 2.4; g.beginPath();
+    for (let i = 0; i <= 200; i++) { const u = i / 200, x = -116 + u * 166, a = u * TAU * 7; const y = 18 + Math.sin(a) * 34, z = Math.cos(a); if (z > 0 || i === 0) { i ? g.lineTo(x, y) : g.moveTo(x, y); } else g.moveTo(x, y); } g.stroke();
+    const tw = (y0) => { glowOn(g, "#ff3b3b", 10); g.strokeStyle = "#ff5050"; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 60; i++) { const u = i / 60, x = -40 + u * 120, y = y0 + Math.sin(u * TAU * 4) * 8; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); glowOff(g); };
+    tw(-112); tw(-84);
+    label(g, "×2", 104, -98, "#ffd24a", "700 22px sans-serif");
+    label(g, "1917 → 1960", 0, 140, "#a9c4e8", "600 18px sans-serif");
   },
   // ── 화학 ──
   "periodic-table-3d"(g) {
