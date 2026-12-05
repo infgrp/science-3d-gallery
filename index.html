@@ -224,6 +224,12 @@ const P = [
     d: "확률 구름으로 보는 전자, 실제 파동 함수로 그린 s·p·d 오비탈, 전자 배치 규칙, sp·sp²·sp³ 혼성 오비탈과 시그마·파이 결합까지 입체로 살펴봅니다." },
   { c: "chem", i: "💎", n: "결정 구조 탐험", l: B, u: "https://infgrp.github.io/crystal-lattice-3d/", isNew: true,
     d: "결정과 비결정, 금속 결정의 단위 세포와 쌓임 비율, 조밀 쌓기, 이온 결정, 다이아몬드·흑연·얼음 같은 공유·분자 결정의 구조를 탐험합니다." },
+  { c: "chem", i: "🔥", n: "알칼리 금속과 물", l: B, u: "https://infgrp.github.io/alkali-metal-3d/", isNew: true,
+    d: "리튬·나트륨·칼륨을 물에 넣어 수소 거품, 녹아 도는 공, 보라색 불꽃, 붉어지는 페놀프탈레인을 비교하고, 원자 구조와 이온화 에너지로 반응성의 까닭을 보며, 불꽃 반응과 안전 수칙까지 익힙니다." },
+  { c: "chem", i: "🔋", n: "다니엘 전지와 전기 분해", l: B, u: "https://infgrp.github.io/electrochem-cell-3d/", isNew: true,
+    d: "아연판이 녹고 구리판이 두꺼워지는 다니엘 전지, 도선의 전자와 염다리의 이온, 전극 표면으로 확대해 보는 산화·환원, 볼타 전지, 전기 분해와 패러데이 법칙, 표준 환원 전위로 정하는 전압까지 살펴봅니다." },
+  { c: "chem", i: "🎈", n: "보일·샤를 법칙과 이상 기체", l: B, u: "https://infgrp.github.io/gas-laws-3d/", isNew: true,
+    d: "피스톤 실린더 속 분자 수백 개가 벽에 부딪혀 만드는 압력을 재며 보일·샤를·게이뤼삭·아보가드로 법칙과 PV = nRT를 직접 실험합니다." },
   { c: "bio", i: "🧬", n: "DNA · RNA 실험실", l: B, u: "https://infgrp.github.io/dna-rna-3d/", isNew: true,
     d: "DNA 이중 나선과 염기쌍의 원자 구조, mRNA·tRNA·리보솜, 반보존적 복제와 전사·번역 과정을 3D 애니메이션으로 살펴봅니다." },
   { c: "bio", i: "🦠", n: "세포 실험실", l: B, u: "https://infgrp.github.io/cell-3d/", isNew: true,
@@ -889,6 +895,61 @@ const ART = {
     const all = [...V.map((v) => [v, "#7cc4ff", 15]), ...F.map((v) => [v, "#c77dff", 17])].sort((A, B) => B[0][2] - A[0][2]);
     for (const [v, c, r] of all) { glowOn(g, c, 8); ball(g, ...P(...v), r, c); glowOff(g); }
     label(g, "FCC · 74%", 0, 140, "#a9c4e8", "600 18px sans-serif");
+  },
+  "alkali-metal-3d"(g) {
+    // 수조 속 물 위에서 보라색 불꽃을 내며 타는 칼륨 조각, 분홍빛 페놀프탈레인, 수소 거품
+    const r = aRng(7);
+    const wg = g.createLinearGradient(0, 10, 0, 120); wg.addColorStop(0, "rgba(120,190,255,.35)"); wg.addColorStop(1, "rgba(255,110,190,.45)");
+    g.fillStyle = wg; g.fillRect(-118, 14, 236, 104);
+    const pk = g.createRadialGradient(0, 30, 4, 0, 40, 90); pk.addColorStop(0, "rgba(255,90,190,.65)"); pk.addColorStop(1, "rgba(255,90,190,0)");
+    g.fillStyle = pk; g.fillRect(-118, 14, 236, 104);
+    g.strokeStyle = "rgba(200,225,255,.8)"; g.lineWidth = 3; poly(g, [[-120, -40], [-120, 120], [120, 120], [120, -40]]); g.stroke();
+    g.strokeStyle = "rgba(160,210,255,.9)"; g.lineWidth = 2; g.beginPath(); g.moveTo(-118, 14); g.lineTo(118, 14); g.stroke();
+    for (let i = 0; i < 14; i++) { const x = gauss(r) * 26, y = 20 + r() * 90; g.strokeStyle = "rgba(230,245,255,.7)"; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 2 + r() * 3, 0, TAU); g.stroke(); }
+    glowOn(g, "#c77dff", 30);
+    for (const [w, h, c] of [[46, 110, "rgba(170,110,255,.55)"], [30, 82, "rgba(205,150,255,.8)"], [14, 50, "rgba(245,225,255,.95)"]]) {
+      g.fillStyle = c; g.beginPath(); g.moveTo(-w, 10); g.quadraticCurveTo(-w * 0.9, 10 - h * 0.5, 0, 10 - h); g.quadraticCurveTo(w * 0.9, 10 - h * 0.5, w, 10); g.closePath(); g.fill();
+    }
+    glowOff(g);
+    ball(g, 0, 10, 11, "#d9dde6");
+    glowOn(g, "#ffd24a", 10);
+    for (let i = 0; i < 12; i++) { const a = -Math.PI * (0.1 + 0.8 * r()), d = 40 + r() * 60; disc(g, Math.cos(a) * d, 8 + Math.sin(a) * d, 2.2, "#ffe08a"); }
+    glowOff(g);
+    label(g, "K", 0, -118, "#e3c9ff", "600 22px sans-serif");
+  },
+  "electrochem-cell-3d"(g) {
+    // 다니엘 전지 — 두 비커, 아연판·구리판, 염다리, 도선 위 전자
+    const bk = (x, col) => { g.fillStyle = col; g.fillRect(x - 46, 20, 92, 86); g.strokeStyle = "rgba(200,225,255,.85)"; g.lineWidth = 3; poly(g, [[x - 48, -6], [x - 48, 108], [x + 48, 108], [x + 48, -6]]); g.stroke(); };
+    bk(-64, "rgba(200,210,225,.28)"); bk(64, "rgba(70,140,255,.45)");
+    g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(-40, 60); g.lineTo(-40, 0); g.lineTo(40, 0); g.lineTo(40, 60); g.stroke();
+    g.strokeStyle = "rgba(245,240,215,.9)"; g.lineWidth = 8; g.stroke(); g.lineCap = "butt";
+    g.fillStyle = "#9aa3ad"; g.fillRect(-86, -40, 14, 120); g.fillStyle = "#d9864a"; g.fillRect(72, -40, 18, 120);
+    g.strokeStyle = "#ffd24a"; g.lineWidth = 3; g.beginPath(); g.moveTo(-79, -40); g.lineTo(-79, -100); g.lineTo(81, -100); g.lineTo(81, -40); g.stroke();
+    g.fillStyle = "#14203a"; g.strokeStyle = "#ffd24a"; g.beginPath(); g.arc(0, -100, 22, 0, TAU); g.fill(); g.stroke();
+    label(g, "V", 0, -99, "#ffd24a", "700 20px sans-serif");
+    glowOn(g, "#7cf0ff", 12); for (const x of [-60, -40, 40, 60]) disc(g, x, -100, 5, "#7cf0ff"); glowOff(g);
+    arrow(g, -58, -118, -30, -118, "#7cf0ff", 3, 9); arrow(g, 30, -118, 58, -118, "#7cf0ff", 3, 9);
+    label(g, "Zn", -79, 130, "#c9d2dc", "600 18px sans-serif"); label(g, "Cu", 81, 130, "#f0a774", "600 18px sans-serif");
+  },
+  "gas-laws-3d"(g) {
+    // 피스톤 실린더 — 추, 분자, 압력계
+    const r = aRng(5);
+    g.strokeStyle = "rgba(200,225,255,.85)"; g.lineWidth = 3; poly(g, [[-80, -70], [-80, 120], [80, 120], [80, -70]]); g.stroke();
+    g.fillStyle = "rgba(124,196,255,.10)"; g.fillRect(-78, -30, 156, 148);
+    const pg = g.createLinearGradient(0, -46, 0, -30); pg.addColorStop(0, "#c9d2dc"); pg.addColorStop(1, "#6d7784");
+    g.fillStyle = pg; g.fillRect(-78, -46, 156, 16);
+    g.fillStyle = "#5c6573"; g.fillRect(-36, -86, 72, 40); g.fillStyle = "#7d8796"; g.fillRect(-26, -120, 52, 34);
+    label(g, "추", 0, -66, "#e9edff", "600 16px sans-serif");
+    const cols = ["#4fa3ff", "#7cf0ff", "#ffd24a", "#ff8a5c"];
+    for (let i = 0; i < 26; i++) {
+      const x = -66 + r() * 132, y = -16 + r() * 124, c = cols[(r() * 4) | 0];
+      glowOn(g, c, 8); ball(g, x, y, 6, c); glowOff(g);
+      const a = r() * TAU; g.strokeStyle = c; g.globalAlpha = 0.45; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(a) * 16, y - Math.sin(a) * 16); g.stroke(); g.globalAlpha = 1;
+    }
+    g.fillStyle = "#14203a"; g.strokeStyle = "#e9edff"; g.lineWidth = 3; g.beginPath(); g.arc(108, -6, 24, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "#ff6b6b"; g.beginPath(); g.moveTo(108, -6); g.lineTo(122, -20); g.stroke();
+    g.strokeStyle = "#e9edff"; g.beginPath(); g.moveTo(84, -6); g.lineTo(80, -6); g.stroke();
+    label(g, "PV = nRT", -10, 142, "#a9c4e8");
   },
 
   // ── 생물 ──
