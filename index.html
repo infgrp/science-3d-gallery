@@ -415,8 +415,11 @@ for (let zz = Z_START - 1.2; zz > Z_END + 0.5; zz -= 2.7) for (const lx of [-1.3
   const b = new THREE.Mesh(lampGeo, lampMat); b.position.set(lx, H - 0.03, zz); scene.add(b);
 }
 // 복도 천장 조명: 9 m 마다 따뜻한 흰 점광원
-for (let zz = Z_START - 2; zz > Z_END - 2; zz -= 9) {
+for (let zz = Z_START - 2; zz > Z_END + 7; zz -= 9) {
   const L = new THREE.PointLight(0xfff5e6, 9, 16, 1.4); L.position.set(0, H - 0.3, zz); scene.add(L);
+}
+{ // 복도 끝은 칠판만 은은하게 — 벽 바로 앞에 센 등을 두면 하얗게 날아간다
+  const L = new THREE.PointLight(0xfff0dc, 3.2, 12, 1.6); L.position.set(0, H - 0.4, Z_END + 4.5); scene.add(L);
 }
 
 // 벽: 위는 미색 칠, 아래(징두리)는 연녹색 + 나무 손잡이 띠 + 걸레받이
