@@ -230,6 +230,8 @@ const P = [
     d: "아연판이 녹고 구리판이 두꺼워지는 다니엘 전지, 도선의 전자와 염다리의 이온, 전극 표면으로 확대해 보는 산화·환원, 볼타 전지, 전기 분해와 패러데이 법칙, 표준 환원 전위로 정하는 전압까지 살펴봅니다." },
   { c: "chem", i: "🎈", n: "보일·샤를 법칙과 이상 기체", l: B, u: "https://infgrp.github.io/gas-laws-3d/", isNew: true,
     d: "피스톤 실린더 속 분자 수백 개가 벽에 부딪혀 만드는 압력을 재며 보일·샤를·게이뤼삭·아보가드로 법칙과 PV = nRT를 직접 실험합니다." },
+  { c: "chem", i: "🔋", n: "배터리의 화학", l: B, u: "https://infgrp.github.io/battery-chemistry-3d/", isNew: true,
+    d: "알칼리 건전지, 납축전지, 니켈–수소 전지, 리튬 이온 전지, 전고체 전지를 전극 속 원자와 이온으로 비교합니다. 리튬 이온 전지는 층 사이를 오가는 Li⁺, 3.7 V의 까닭, 이론 용량, SEI, 양극 물질, 열 폭주까지 자세히 봅니다." },
   { c: "bio", i: "🧬", n: "DNA · RNA 실험실", l: B, u: "https://infgrp.github.io/dna-rna-3d/", isNew: true,
     d: "DNA 이중 나선과 염기쌍의 원자 구조, mRNA·tRNA·리보솜, 반보존적 복제와 전사·번역 과정을 3D 애니메이션으로 살펴봅니다." },
   { c: "bio", i: "🦠", n: "세포 실험실", l: B, u: "https://infgrp.github.io/cell-3d/", isNew: true,
@@ -930,6 +932,20 @@ const ART = {
     glowOn(g, "#7cf0ff", 12); for (const x of [-60, -40, 40, 60]) disc(g, x, -100, 5, "#7cf0ff"); glowOff(g);
     arrow(g, -58, -118, -30, -118, "#7cf0ff", 3, 9); arrow(g, 30, -118, 58, -118, "#7cf0ff", 3, 9);
     label(g, "Zn", -79, 130, "#c9d2dc", "600 18px sans-serif"); label(g, "Cu", 81, 130, "#f0a774", "600 18px sans-serif");
+  },
+  "battery-chemistry-3d"(g) {
+    // 리튬 이온 전지 단면 — 흑연 층(−)과 CoO₂ 층(+) 사이를 오가는 Li⁺
+    const L = -118, Rr = 118;
+    g.fillStyle = "#d58a4a"; g.fillRect(L, -100, 10, 200); g.fillStyle = "#c9d2dc"; g.fillRect(Rr - 10, -100, 10, 200);
+    for (let i = 0; i < 6; i++) { const y = -84 + i * 33; g.strokeStyle = "rgba(160,170,190,.9)"; g.lineWidth = 5; g.beginPath(); g.moveTo(L + 16, y); g.lineTo(-36, y); g.stroke(); }
+    for (let i = 0; i < 6; i++) { const y = -84 + i * 33; g.strokeStyle = "#4f7cff"; g.lineWidth = 6; g.beginPath(); g.moveTo(36, y); g.lineTo(Rr - 16, y); g.stroke(); for (let x = 44; x < Rr - 16; x += 14) disc(g, x, y, 3.2, "#ff5a5a"); }
+    g.fillStyle = "rgba(220,230,255,.14)"; g.fillRect(-8, -100, 16, 200); g.strokeStyle = "rgba(220,230,255,.6)"; g.lineWidth = 1.5; g.strokeRect(-8, -100, 16, 200);
+    glowOn(g, "#c77dff", 12);
+    for (const [x, y] of [[-90, -68], [-60, -35], [-80, -2], [-52, 31], [-96, 64], [70, -67], [92, -34], [60, 32], [84, 65]]) ball(g, x, y, 7, "#c77dff");
+    glowOff(g);
+    arrow(g, -30, 14, 28, 14, "#e3c9ff", 4, 11);
+    label(g, "Li⁺", 0, -112, "#e3c9ff", "600 20px sans-serif");
+    label(g, "−", L + 5, 122, "#f0a774", "700 22px sans-serif"); label(g, "+", Rr - 5, 122, "#c9d2dc", "700 22px sans-serif");
   },
   "gas-laws-3d"(g) {
     // 피스톤 실린더 — 추, 분자, 압력계
