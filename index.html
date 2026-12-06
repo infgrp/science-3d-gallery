@@ -258,6 +258,8 @@ const P = [
     d: "4행정·2행정·직렬 4기통 엔진을 잘라 보며 피스톤·밸브·크랭크축의 움직임과 실린더 압력·토크를 계산합니다. 엔진 소리도 합성합니다." },
   { c: "eng", i: "✈️", n: "제트 엔진 원리 탐구", l: B, u: "https://infgrp.github.io/jet-engine-3d/", isNew: true,
     d: "터보팬·터보제트·애프터버너·터보프롭·램제트·스크램제트 여섯 엔진의 단면 모형과 브레이턴 사이클 계산으로 추력이 생기는 원리를 봅니다." },
+  { c: "eng", i: "🚜", n: "굴삭기(포크레인) 시뮬레이터", l: B + " + Havok", u: "https://infgrp.github.io/excavator-sim/", isNew: true,
+    d: "붐·암·버킷·선회를 실제 굴삭기 조작 방식으로 움직여 흙을 파서 옮깁니다. 물리 엔진이 흙 알갱이와 장비의 무게를 계산하고, 엔진음과 유압음도 합성합니다." },
 ];
 const catOf = (id) => CATS.find((c) => c.id === id);
 
@@ -1203,6 +1205,29 @@ const ART = {
     g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(0, 86, 30, 0, TAU); g.stroke();
     disc(g, 0, 86, 7, INK); disc(g, ...pin, 6, "#ffc94a");
     arrow(g, 40, 120, 62, 96, "rgba(195,164,255,.9)", 3, 10);
+  },
+  "excavator-sim"(g) {
+    // 굴삭기 옆모습 — 무한궤도, 선회체, 붐·암·버킷과 퍼 올린 흙
+    g.fillStyle = "#5a4330"; poly(g, [[-140, 112], [-60, 98], [40, 104], [140, 96], [140, 140], [-140, 140]], true); g.fill();
+    g.fillStyle = "#2b2f3d"; g.beginPath(); g.roundRect(-118, 70, 150, 34, 17); g.fill();
+    g.strokeStyle = "#6b7183"; g.lineWidth = 3; g.beginPath(); g.roundRect(-118, 70, 150, 34, 17); g.stroke();
+    for (let x = -100; x <= 14; x += 19) disc(g, x, 87, 8, "#8d93a6");
+    g.fillStyle = "#3a3f50"; g.fillRect(-60, 58, 40, 14);
+    const body = g.createLinearGradient(0, 8, 0, 60); body.addColorStop(0, "#ffd24a"); body.addColorStop(1, "#d99a1e");
+    g.fillStyle = body; g.beginPath(); g.roundRect(-124, 14, 128, 46, 6); g.fill();
+    g.fillStyle = "#3a3f50"; g.fillRect(-124, 30, 16, 26);
+    g.fillStyle = body; g.beginPath(); g.roundRect(-30, -38, 44, 54, 6); g.fill();
+    g.fillStyle = "rgba(150,210,255,.75)"; g.beginPath(); g.roundRect(-22, -30, 30, 30, 3); g.fill();
+    const P0 = [8, 26], P1 = [62, -66], P2 = [118, 4];
+    g.lineCap = "round";
+    g.strokeStyle = "#e3aa2a"; g.lineWidth = 20; g.beginPath(); g.moveTo(...P0); g.quadraticCurveTo(36, -60, ...P1); g.stroke();
+    g.strokeStyle = "#f2bd36"; g.lineWidth = 14; g.beginPath(); g.moveTo(...P1); g.lineTo(...P2); g.stroke();
+    g.strokeStyle = "#c9cfdc"; g.lineWidth = 6; g.beginPath(); g.moveTo(20, 8); g.lineTo(42, -40); g.stroke(); g.beginPath(); g.moveTo(54, -74); g.lineTo(98, -40); g.stroke();
+    g.fillStyle = "#4a4f60"; poly(g, [[110, -2], [138, 14], [134, 46], [104, 48], [98, 22]], true); g.fill();
+    g.fillStyle = "#c9cfdc"; for (const x of [108, 117, 126]) { poly(g, [[x, 47], [x + 5, 47], [x + 2, 56]], true); g.fill(); }
+    g.fillStyle = "#8a6a46"; g.beginPath(); g.ellipse(119, 2, 20, 9, 0.3, 0, TAU); g.fill();
+    for (const [x, y] of [[100, 64], [112, 74], [126, 66], [92, 80]]) disc(g, x, y, 4, "#8a6a46");
+    for (const q of [P0, P1, P2]) disc(g, ...q, 5, "#2b2f3d");
   },
   "jet-engine-3d"(g) {
     const bg = g.createRadialGradient(0, 0, 20, 0, 0, 126); bg.addColorStop(0, "#232a55"); bg.addColorStop(1, "#090c1e"); disc(g, 0, 0, 126, bg);
