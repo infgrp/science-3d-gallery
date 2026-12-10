@@ -105,6 +105,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 18px; line-height: 1; background: rgba(10,14,30,.72); border: 1px solid rgba(255,255,255,.28);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 22px rgba(0,0,0,.45); }
 #lab.dragging iframe { pointer-events: none; }
+#brand, #tools, #zones, #hint, #pad { transition: opacity .9s; }
+body.intro #brand, body.intro #tools, body.intro #zones, body.intro #hint, body.intro #pad, body.intro #tip { opacity: 0 !important; pointer-events: none; }
+#introSkip { position: fixed; right: 18px; bottom: 18px; z-index: 8; padding: 9px 16px; border-radius: 999px; font-size: 14px; color: var(--ink); cursor: pointer; opacity: .9; }
 #load { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9; background: var(--bg); transition: opacity .6s; }
 #load div { text-align: center; color: var(--sub); }
 #load b { display: block; font-family: "Gowun Batang", serif; font-size: 30px; color: var(--ink); margin-bottom: 8px; }
@@ -154,7 +157,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   <iframe id="labFrame" title="실험실" allow="fullscreen; autoplay; xr-spatial-tracking; camera; microphone; accelerometer; gyroscope" allowfullscreen></iframe>
 </div>
 
-<div id="load"><div><b>3D 과학 실험실</b>교실 불을 켜는 중…</div></div>
+<div id="load"></div>
 <div id="nogl"></div>
 
 <script type="module">
@@ -459,11 +462,11 @@ for (const side of [-1, 1]) {
   wallSeg(side, top, Z_END - 1, false);
 }
 wallBox(0, H / 2, Z_END - 1, W + 0.5, H, T_W, creamMat);   // 복도 끝
-wallBox(0, H / 2, Z_START + 1, W + 0.5, H, T_W, creamMat); // 입구 뒤
+const backStuff = [wallBox(0, H / 2, Z_START + 1, W + 0.5, H, T_W, creamMat)]; // 입구 뒤
 for (const [zz, dz] of [[Z_END - 1, 1], [Z_START + 1, -1]]) {   // 끝 벽에도 징두리 · 손잡이 띠 · 걸레받이
-  wallBox(0, WH / 2, zz + dz * (T_W / 2 + 0.01), W, WH, 0.02, wainMat);
-  wallBox(0, WH, zz + dz * (T_W / 2 + 0.02), W, 0.05, 0.05, railMat);
-  wallBox(0, 0.06, zz + dz * (T_W / 2 + 0.02), W, 0.12, 0.04, baseMat);
+  { const m = wallBox(0, WH / 2, zz + dz * (T_W / 2 + 0.01), W, WH, 0.02, wainMat); if (dz < 0) backStuff.push(m); }
+  { const m = wallBox(0, WH, zz + dz * (T_W / 2 + 0.02), W, 0.05, 0.05, railMat); if (dz < 0) backStuff.push(m); }
+  { const m = wallBox(0, 0.06, zz + dz * (T_W / 2 + 0.02), W, 0.12, 0.04, baseMat); if (dz < 0) backStuff.push(m); }
 }
 
 // ── 게시판: 분야마다 개념 포스터와 쪽지 ──
@@ -1882,6 +1885,162 @@ function markZone() {
   zonesEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.cat === id));
 }
 
+// 첫 화면 3D 제목 글자의 윤곽선 (고운바탕 Bold · SIL OFL). gen_glyphs.py 로 만든다. 좌표는 em 단위, y 는 위쪽.
+const GLYPHS = {
+  "3": { w: 0.56, d: "M0.237 0.065 Q0.189 0.065 0.141 0.079 Q0.094 0.093 0.062 0.115 Q0.049 0.124 0.042 0.131 Q0.035 0.137 0.035 0.146 Q0.035 0.158 0.044 0.174 Q0.053 0.19 0.066 0.205 Q0.078 0.22 0.089 0.228 Q0.116 0.178 0.162 0.152 Q0.208 0.126 0.254 0.126 Q0.304 0.126 0.338 0.149 Q0.371 0.173 0.388 0.21 Q0.405 0.248 0.405 0.288 Q0.405 0.341 0.378 0.386 Q0.35 0.43 0.296 0.439 Q0.265 0.431 0.231 0.429 L0.176 0.426 L0.176 0.478 L0.234 0.481 Q0.296 0.484 0.337 0.523 Q0.377 0.562 0.377 0.622 Q0.377 0.678 0.347 0.71 Q0.318 0.741 0.257 0.741 Q0.208 0.741 0.183 0.715 Q0.159 0.688 0.159 0.647 Q0.159 0.643 0.159 0.638 Q0.159 0.633 0.16 0.628 Q0.141 0.624 0.127 0.622 Q0.112 0.62 0.1 0.62 Q0.081 0.62 0.071 0.626 Q0.062 0.633 0.062 0.651 Q0.062 0.67 0.077 0.695 Q0.093 0.719 0.122 0.742 Q0.151 0.765 0.192 0.78 Q0.232 0.795 0.281 0.795 Q0.34 0.795 0.384 0.774 Q0.428 0.754 0.453 0.717 Q0.478 0.68 0.477 0.631 Q0.477 0.581 0.449 0.539 Q0.42 0.498 0.373 0.47 Q0.433 0.454 0.469 0.407 Q0.505 0.361 0.505 0.294 Q0.505 0.229 0.469 0.177 Q0.434 0.125 0.373 0.095 Q0.313 0.065 0.237 0.065 Z" },
+  "D": { w: 0.725, d: "M0.025 0.089 Q0.025 0.094 0.028 0.106 Q0.03 0.118 0.034 0.125 Q0.071 0.127 0.086 0.145 Q0.1 0.164 0.1 0.205 L0.1 0.66 Q0.1 0.693 0.096 0.708 Q0.092 0.722 0.079 0.726 Q0.065 0.729 0.036 0.729 Q0.036 0.742 0.038 0.753 Q0.04 0.765 0.041 0.77 Q0.043 0.778 0.047 0.779 Q0.051 0.78 0.052 0.78 L0.284 0.78 Q0.477 0.78 0.581 0.697 Q0.685 0.613 0.685 0.447 Q0.685 0.336 0.633 0.252 Q0.581 0.168 0.481 0.122 Q0.381 0.077 0.237 0.08 L0.035 0.08 Q0.025 0.08 0.025 0.089 Z M0.197 0.205 Q0.197 0.181 0.201 0.166 Q0.204 0.151 0.22 0.144 Q0.236 0.138 0.275 0.138 Q0.368 0.138 0.438 0.172 Q0.508 0.206 0.546 0.275 Q0.585 0.344 0.585 0.448 Q0.585 0.55 0.548 0.61 Q0.511 0.67 0.446 0.696 Q0.38 0.722 0.293 0.722 L0.252 0.722 Q0.223 0.722 0.21 0.708 Q0.197 0.694 0.197 0.66 Z" },
+  "과": { w: 0.95, d: "M0.697 -0.026 Q0.679 -0.026 0.674 -0.001 Q0.669 0.023 0.668 0.059 Q0.668 0.094 0.668 0.115 Q0.668 0.121 0.668 0.123 L0.668 0.725 Q0.668 0.753 0.665 0.767 Q0.663 0.781 0.654 0.79 Q0.646 0.8 0.627 0.812 Q0.617 0.818 0.613 0.826 Q0.608 0.834 0.613 0.845 Q0.621 0.862 0.634 0.867 Q0.647 0.872 0.663 0.869 Q0.686 0.865 0.711 0.853 Q0.736 0.841 0.752 0.83 Q0.77 0.818 0.77 0.806 Q0.768 0.793 0.765 0.77 Q0.762 0.747 0.762 0.724 L0.761 0.443 Q0.805 0.445 0.84 0.455 Q0.874 0.464 0.887 0.468 Q0.898 0.472 0.905 0.469 Q0.912 0.467 0.916 0.461 Q0.924 0.451 0.932 0.433 Q0.94 0.415 0.94 0.408 Q0.94 0.398 0.927 0.389 Q0.915 0.379 0.908 0.379 Q0.873 0.384 0.834 0.386 Q0.795 0.387 0.761 0.387 L0.761 0.128 Q0.761 0.109 0.758 0.083 Q0.755 0.057 0.748 0.032 Q0.741 0.007 0.729 -0.009 Q0.716 -0.026 0.697 -0.026 Z M0.13 0.181 Q0.12 0.18 0.112 0.18 Q0.104 0.18 0.093 0.187 Q0.086 0.191 0.071 0.202 Q0.056 0.212 0.043 0.223 Q0.031 0.234 0.03 0.238 Q0.03 0.249 0.04 0.26 Q0.05 0.271 0.057 0.274 Q0.092 0.27 0.132 0.27 Q0.172 0.269 0.197 0.27 Q0.208 0.27 0.221 0.271 Q0.233 0.271 0.246 0.272 L0.244 0.401 Q0.243 0.433 0.238 0.45 Q0.234 0.466 0.218 0.478 Q0.21 0.484 0.206 0.49 Q0.203 0.496 0.207 0.505 Q0.215 0.522 0.228 0.527 Q0.24 0.532 0.253 0.529 Q0.267 0.526 0.286 0.516 Q0.306 0.507 0.316 0.499 Q0.337 0.484 0.338 0.476 Q0.334 0.46 0.333 0.441 Q0.331 0.422 0.33 0.403 L0.325 0.278 Q0.377 0.284 0.43 0.291 Q0.483 0.299 0.53 0.308 Q0.578 0.317 0.613 0.327 Q0.629 0.332 0.637 0.325 Q0.645 0.318 0.645 0.31 Q0.645 0.294 0.636 0.281 Q0.628 0.269 0.608 0.264 Q0.583 0.257 0.543 0.249 Q0.503 0.242 0.457 0.234 Q0.41 0.226 0.366 0.22 Q0.322 0.213 0.287 0.208 Q0.261 0.205 0.231 0.2 Q0.2 0.195 0.173 0.19 Q0.147 0.185 0.13 0.181 Z M0.448 0.37 Q0.438 0.371 0.432 0.38 Q0.427 0.389 0.43 0.409 Q0.432 0.423 0.436 0.453 Q0.441 0.482 0.447 0.519 Q0.452 0.557 0.456 0.597 Q0.46 0.637 0.461 0.673 Q0.461 0.682 0.459 0.684 Q0.457 0.687 0.449 0.687 L0.307 0.677 Q0.281 0.676 0.253 0.671 Q0.224 0.667 0.198 0.662 Q0.179 0.658 0.172 0.659 Q0.164 0.661 0.155 0.667 Q0.143 0.677 0.127 0.692 Q0.11 0.707 0.108 0.712 Q0.106 0.721 0.117 0.734 Q0.127 0.747 0.141 0.746 Q0.162 0.742 0.196 0.74 Q0.23 0.737 0.264 0.738 Q0.296 0.739 0.321 0.741 Q0.345 0.742 0.377 0.744 Q0.411 0.746 0.432 0.751 Q0.454 0.756 0.469 0.761 Q0.483 0.766 0.497 0.762 L0.563 0.742 Q0.57 0.74 0.573 0.737 Q0.575 0.733 0.572 0.722 Q0.569 0.712 0.566 0.695 Q0.562 0.677 0.559 0.66 Q0.556 0.644 0.554 0.637 Q0.549 0.609 0.541 0.57 Q0.533 0.531 0.525 0.493 Q0.518 0.455 0.511 0.431 Q0.504 0.403 0.487 0.386 Q0.47 0.368 0.448 0.37 Z" },
+  "학": { w: 0.93, d: "M0.326 0.3 Q0.261 0.299 0.217 0.321 Q0.173 0.343 0.15 0.378 Q0.128 0.413 0.128 0.448 Q0.128 0.485 0.147 0.52 Q0.166 0.556 0.209 0.58 Q0.252 0.603 0.323 0.604 Q0.369 0.605 0.415 0.592 Q0.461 0.578 0.491 0.546 Q0.522 0.514 0.522 0.458 Q0.522 0.42 0.5 0.384 Q0.479 0.348 0.435 0.325 Q0.392 0.302 0.326 0.3 Z M0.689 0.285 Q0.672 0.285 0.666 0.306 Q0.661 0.329 0.66 0.356 Q0.659 0.384 0.659 0.402 Q0.659 0.406 0.659 0.408 L0.659 0.725 Q0.659 0.753 0.657 0.767 Q0.655 0.782 0.646 0.791 Q0.638 0.8 0.619 0.813 Q0.609 0.819 0.605 0.827 Q0.6 0.835 0.605 0.845 Q0.613 0.862 0.626 0.867 Q0.639 0.872 0.655 0.869 Q0.678 0.865 0.702 0.854 Q0.726 0.842 0.742 0.831 Q0.76 0.819 0.76 0.806 Q0.758 0.793 0.755 0.77 Q0.752 0.747 0.752 0.724 L0.752 0.553 Q0.791 0.557 0.823 0.566 Q0.854 0.574 0.867 0.578 Q0.878 0.582 0.885 0.58 Q0.892 0.577 0.896 0.571 Q0.904 0.561 0.912 0.543 Q0.92 0.525 0.92 0.518 Q0.92 0.508 0.907 0.498 Q0.895 0.488 0.888 0.488 Q0.857 0.493 0.822 0.494 Q0.786 0.496 0.752 0.496 L0.752 0.413 Q0.752 0.388 0.747 0.358 Q0.741 0.329 0.727 0.307 Q0.713 0.286 0.689 0.285 Z M0.679 -0.09 Q0.665 -0.091 0.659 -0.084 Q0.653 -0.077 0.651 -0.069 Q0.647 -0.054 0.646 -0.035 Q0.646 -0.017 0.646 0.001 Q0.646 0.008 0.646 0.011 L0.644 0.162 Q0.644 0.171 0.64 0.173 Q0.636 0.176 0.63 0.176 Q0.603 0.175 0.54 0.172 Q0.478 0.168 0.407 0.163 Q0.381 0.161 0.345 0.156 Q0.309 0.151 0.283 0.145 Q0.264 0.14 0.257 0.141 Q0.249 0.143 0.24 0.149 Q0.227 0.158 0.211 0.174 Q0.195 0.19 0.19 0.2 Q0.189 0.21 0.199 0.223 Q0.209 0.236 0.223 0.237 Q0.237 0.234 0.26 0.232 Q0.283 0.229 0.309 0.228 Q0.336 0.227 0.358 0.227 Q0.404 0.228 0.453 0.23 Q0.502 0.231 0.548 0.235 Q0.577 0.237 0.602 0.241 Q0.626 0.245 0.645 0.252 Q0.653 0.255 0.657 0.256 Q0.661 0.256 0.67 0.254 L0.736 0.242 Q0.752 0.239 0.749 0.222 Q0.748 0.213 0.746 0.197 Q0.744 0.18 0.743 0.162 Q0.741 0.144 0.741 0.132 L0.74 0.026 Q0.74 0 0.733 -0.026 Q0.726 -0.053 0.713 -0.071 Q0.699 -0.089 0.679 -0.09 Z M0.117 0.621 Q0.098 0.617 0.09 0.618 Q0.082 0.619 0.071 0.629 Q0.064 0.635 0.052 0.648 Q0.04 0.661 0.035 0.67 Q0.033 0.679 0.043 0.691 Q0.053 0.702 0.061 0.702 Q0.077 0.699 0.105 0.697 Q0.133 0.695 0.167 0.695 Q0.201 0.694 0.234 0.694 Q0.268 0.694 0.295 0.695 Q0.399 0.698 0.465 0.707 Q0.531 0.716 0.556 0.722 Q0.575 0.727 0.583 0.715 Q0.591 0.702 0.596 0.688 Q0.6 0.674 0.6 0.669 Q0.6 0.661 0.589 0.65 Q0.577 0.639 0.57 0.64 Q0.544 0.642 0.499 0.642 Q0.455 0.643 0.404 0.642 Q0.353 0.642 0.309 0.639 Q0.283 0.638 0.248 0.635 Q0.213 0.633 0.178 0.629 Q0.144 0.626 0.117 0.621 Z M0.324 0.365 Q0.373 0.367 0.401 0.394 Q0.428 0.421 0.428 0.463 Q0.428 0.482 0.418 0.502 Q0.408 0.523 0.387 0.537 Q0.365 0.551 0.33 0.551 Q0.272 0.551 0.245 0.521 Q0.219 0.492 0.219 0.453 Q0.219 0.415 0.247 0.39 Q0.276 0.364 0.324 0.365 Z M0.285 0.753 Q0.266 0.756 0.241 0.763 Q0.216 0.77 0.193 0.78 Q0.17 0.791 0.157 0.802 Q0.152 0.811 0.159 0.828 Q0.166 0.844 0.18 0.845 Q0.218 0.838 0.259 0.834 Q0.299 0.83 0.336 0.83 Q0.368 0.83 0.398 0.832 Q0.428 0.834 0.447 0.836 Q0.463 0.835 0.473 0.826 Q0.484 0.816 0.484 0.808 Q0.483 0.8 0.475 0.785 Q0.467 0.771 0.455 0.764 Q0.438 0.758 0.407 0.754 Q0.376 0.751 0.343 0.75 Q0.31 0.75 0.285 0.753 Z" },
+  "실": { w: 0.87, d: "M0.343 -0.065 Q0.32 -0.064 0.299 -0.043 Q0.279 -0.023 0.279 0.018 L0.279 0.085 Q0.278 0.091 0.268 0.098 Q0.256 0.106 0.248 0.113 Q0.241 0.119 0.24 0.124 Q0.241 0.132 0.249 0.145 Q0.257 0.159 0.267 0.16 Q0.29 0.157 0.32 0.155 Q0.35 0.154 0.369 0.153 Q0.389 0.152 0.422 0.152 Q0.456 0.153 0.496 0.154 Q0.536 0.155 0.577 0.158 Q0.618 0.16 0.652 0.163 Q0.654 0.181 0.655 0.202 Q0.656 0.223 0.656 0.242 Q0.656 0.25 0.653 0.252 Q0.65 0.253 0.644 0.253 Q0.633 0.253 0.606 0.252 Q0.579 0.25 0.545 0.248 Q0.512 0.247 0.48 0.245 Q0.449 0.243 0.429 0.242 Q0.419 0.242 0.402 0.24 Q0.384 0.239 0.365 0.237 Q0.347 0.235 0.334 0.232 Q0.314 0.228 0.305 0.229 Q0.296 0.23 0.287 0.237 Q0.277 0.245 0.263 0.259 Q0.248 0.273 0.246 0.277 Q0.244 0.286 0.253 0.298 Q0.262 0.31 0.273 0.312 Q0.312 0.304 0.362 0.303 Q0.413 0.303 0.47 0.304 Q0.504 0.305 0.541 0.307 Q0.579 0.309 0.611 0.313 Q0.643 0.317 0.658 0.322 Q0.665 0.325 0.668 0.325 Q0.671 0.325 0.675 0.324 Q0.678 0.323 0.68 0.323 L0.752 0.308 Q0.768 0.305 0.762 0.285 Q0.76 0.277 0.754 0.257 Q0.748 0.237 0.743 0.213 Q0.737 0.19 0.733 0.172 Q0.744 0.166 0.755 0.157 Q0.767 0.147 0.767 0.142 Q0.767 0.13 0.758 0.116 Q0.75 0.102 0.738 0.098 Q0.706 0.099 0.659 0.099 Q0.612 0.099 0.56 0.098 Q0.508 0.097 0.46 0.095 Q0.411 0.093 0.375 0.091 L0.375 0.034 Q0.375 0.018 0.379 0.009 Q0.382 -0.001 0.394 -0.002 Q0.432 -0.004 0.484 -0.003 Q0.537 -0.002 0.583 -0.001 Q0.654 0.001 0.7 0.009 Q0.746 0.017 0.762 0.023 Q0.773 0.028 0.78 0.025 Q0.787 0.021 0.791 0.015 Q0.799 0.005 0.807 -0.011 Q0.815 -0.027 0.815 -0.032 Q0.815 -0.04 0.803 -0.052 Q0.792 -0.064 0.785 -0.064 Q0.771 -0.063 0.742 -0.062 Q0.712 -0.062 0.675 -0.061 Q0.638 -0.061 0.6 -0.062 Q0.593 -0.062 0.577 -0.062 Q0.56 -0.063 0.538 -0.063 Q0.506 -0.064 0.468 -0.065 Q0.43 -0.065 0.396 -0.066 Q0.362 -0.066 0.343 -0.065 Z M0.075 0.347 Q0.059 0.338 0.039 0.342 Q0.019 0.345 0.016 0.358 Q0.015 0.365 0.017 0.371 Q0.019 0.378 0.029 0.385 Q0.073 0.417 0.122 0.468 Q0.172 0.518 0.215 0.579 Q0.258 0.64 0.28 0.703 Q0.28 0.704 0.281 0.707 Q0.288 0.725 0.289 0.741 Q0.291 0.756 0.274 0.771 Q0.267 0.777 0.264 0.783 Q0.26 0.79 0.265 0.8 Q0.277 0.825 0.294 0.826 Q0.312 0.826 0.327 0.819 Q0.346 0.811 0.368 0.796 Q0.391 0.782 0.403 0.769 Q0.416 0.757 0.414 0.746 Q0.404 0.73 0.395 0.713 Q0.385 0.695 0.374 0.675 Q0.366 0.66 0.357 0.645 Q0.348 0.631 0.338 0.617 Q0.394 0.577 0.44 0.553 Q0.486 0.53 0.516 0.522 Q0.525 0.518 0.536 0.5 Q0.547 0.483 0.555 0.462 Q0.564 0.441 0.565 0.424 Q0.562 0.406 0.542 0.396 Q0.523 0.386 0.51 0.389 Q0.487 0.415 0.45 0.449 Q0.413 0.483 0.374 0.516 Q0.336 0.55 0.308 0.572 Q0.259 0.503 0.199 0.443 Q0.139 0.382 0.075 0.347 Z M0.699 0.35 Q0.68 0.35 0.676 0.37 Q0.672 0.396 0.67 0.426 Q0.669 0.457 0.669 0.475 L0.669 0.725 Q0.669 0.753 0.667 0.767 Q0.665 0.782 0.656 0.791 Q0.648 0.8 0.629 0.813 Q0.619 0.819 0.615 0.827 Q0.61 0.835 0.615 0.845 Q0.623 0.862 0.636 0.867 Q0.649 0.872 0.665 0.869 Q0.688 0.865 0.712 0.854 Q0.736 0.842 0.752 0.831 Q0.77 0.819 0.77 0.806 Q0.768 0.793 0.765 0.77 Q0.762 0.747 0.762 0.724 L0.762 0.481 Q0.762 0.456 0.756 0.425 Q0.751 0.394 0.737 0.372 Q0.723 0.35 0.699 0.35 Z" },
+  "험": { w: 0.89, d: "M0.719 0.285 Q0.702 0.285 0.696 0.306 Q0.691 0.329 0.69 0.356 Q0.689 0.384 0.689 0.402 Q0.689 0.406 0.689 0.408 L0.689 0.483 Q0.662 0.48 0.638 0.476 Q0.615 0.472 0.595 0.467 Q0.593 0.467 0.59 0.466 Q0.582 0.464 0.575 0.463 Q0.567 0.462 0.558 0.466 Q0.552 0.469 0.541 0.475 Q0.53 0.481 0.519 0.488 Q0.522 0.475 0.522 0.458 Q0.522 0.42 0.5 0.384 Q0.479 0.348 0.435 0.325 Q0.392 0.302 0.326 0.3 Q0.261 0.299 0.217 0.321 Q0.173 0.343 0.15 0.378 Q0.128 0.413 0.128 0.448 Q0.128 0.485 0.147 0.52 Q0.166 0.556 0.209 0.58 Q0.252 0.603 0.323 0.604 Q0.358 0.605 0.394 0.598 Q0.43 0.59 0.46 0.573 Q0.489 0.555 0.506 0.525 Q0.515 0.541 0.528 0.541 Q0.541 0.539 0.564 0.537 Q0.587 0.536 0.609 0.536 Q0.646 0.536 0.689 0.539 L0.689 0.725 Q0.689 0.753 0.687 0.767 Q0.685 0.782 0.676 0.791 Q0.668 0.8 0.649 0.813 Q0.639 0.819 0.634 0.827 Q0.63 0.835 0.635 0.845 Q0.643 0.862 0.656 0.867 Q0.669 0.872 0.685 0.869 Q0.708 0.865 0.732 0.854 Q0.756 0.842 0.772 0.831 Q0.79 0.819 0.79 0.806 Q0.788 0.793 0.785 0.77 Q0.782 0.747 0.782 0.724 L0.782 0.413 Q0.782 0.388 0.776 0.358 Q0.771 0.329 0.757 0.307 Q0.743 0.286 0.719 0.285 Z M0.346 -0.09 Q0.321 -0.09 0.318 -0.055 L0.304 0.124 Q0.302 0.155 0.296 0.169 Q0.291 0.182 0.271 0.192 Q0.251 0.203 0.257 0.221 Q0.268 0.252 0.3 0.249 Q0.317 0.247 0.336 0.242 Q0.354 0.238 0.372 0.233 Q0.397 0.233 0.43 0.234 Q0.463 0.235 0.496 0.236 Q0.53 0.238 0.555 0.239 Q0.58 0.24 0.588 0.241 Q0.589 0.241 0.59 0.241 Q0.619 0.243 0.642 0.246 Q0.665 0.25 0.684 0.257 Q0.684 0.257 0.685 0.257 Q0.693 0.26 0.697 0.261 Q0.7 0.261 0.709 0.259 L0.78 0.243 Q0.793 0.24 0.789 0.221 Q0.787 0.212 0.784 0.196 Q0.781 0.18 0.778 0.164 Q0.776 0.147 0.775 0.137 Q0.771 0.103 0.767 0.07 Q0.763 0.037 0.759 0.014 Q0.769 0.007 0.779 -0.003 Q0.79 -0.013 0.79 -0.016 Q0.79 -0.029 0.781 -0.042 Q0.773 -0.055 0.761 -0.057 Q0.741 -0.056 0.706 -0.056 Q0.671 -0.055 0.628 -0.055 Q0.585 -0.055 0.54 -0.056 Q0.496 -0.057 0.458 -0.058 Q0.42 -0.059 0.395 -0.06 Q0.387 -0.073 0.374 -0.082 Q0.361 -0.09 0.346 -0.09 Z M0.404 0.005 Q0.441 0.005 0.49 0.005 Q0.54 0.006 0.591 0.008 Q0.641 0.01 0.68 0.012 Q0.681 0.032 0.681 0.062 Q0.682 0.092 0.682 0.121 Q0.683 0.151 0.682 0.167 Q0.682 0.176 0.678 0.178 Q0.675 0.181 0.669 0.181 Q0.66 0.181 0.63 0.18 Q0.6 0.179 0.558 0.178 Q0.517 0.177 0.475 0.175 Q0.433 0.174 0.4 0.172 Z M0.122 0.621 Q0.103 0.617 0.095 0.618 Q0.087 0.619 0.076 0.629 Q0.069 0.635 0.057 0.648 Q0.045 0.661 0.04 0.67 Q0.038 0.679 0.048 0.691 Q0.058 0.702 0.066 0.702 Q0.082 0.699 0.11 0.697 Q0.138 0.695 0.172 0.695 Q0.206 0.694 0.239 0.694 Q0.273 0.694 0.3 0.695 Q0.404 0.698 0.465 0.707 Q0.526 0.716 0.551 0.722 Q0.57 0.727 0.578 0.715 Q0.586 0.702 0.591 0.688 Q0.595 0.674 0.595 0.669 Q0.595 0.661 0.584 0.65 Q0.572 0.639 0.565 0.64 Q0.539 0.642 0.497 0.642 Q0.455 0.643 0.406 0.642 Q0.358 0.642 0.314 0.639 Q0.288 0.638 0.253 0.635 Q0.218 0.633 0.183 0.629 Q0.149 0.626 0.122 0.621 Z M0.324 0.365 Q0.373 0.367 0.401 0.394 Q0.428 0.421 0.428 0.463 Q0.428 0.482 0.418 0.502 Q0.408 0.523 0.387 0.537 Q0.365 0.551 0.33 0.551 Q0.272 0.551 0.245 0.521 Q0.219 0.492 0.219 0.453 Q0.219 0.415 0.247 0.39 Q0.276 0.364 0.324 0.365 Z M0.285 0.753 Q0.266 0.756 0.241 0.763 Q0.216 0.77 0.193 0.78 Q0.17 0.791 0.157 0.802 Q0.152 0.811 0.159 0.828 Q0.166 0.844 0.18 0.845 Q0.218 0.838 0.259 0.834 Q0.299 0.83 0.336 0.83 Q0.368 0.83 0.398 0.832 Q0.428 0.834 0.447 0.836 Q0.463 0.835 0.473 0.826 Q0.484 0.816 0.484 0.808 Q0.483 0.8 0.475 0.785 Q0.467 0.771 0.455 0.764 Q0.438 0.758 0.407 0.754 Q0.376 0.751 0.343 0.75 Q0.31 0.75 0.285 0.753 Z" },
+};
+// ───────────────────────── 첫 화면: 3D 글자가 날아와 제목을 만들고 복도로 들어간다 ─────────────────────────
+// 건너뛰기: 버튼 · 아무 키.  점검용: ?nointro (끔) · ?introT=초 (그 순간에서 멈춤)
+const intro = (() => {
+  const q = new URLSearchParams(location.search);
+  // 방에서 "복도로 나가기"로 돌아온 때(같은 탭에서 이미 한 번 본 뒤 #방이름 으로 들어온 때)만 건너뛴다
+  let seen = false; try { seen = sessionStorage.getItem("sg.intro") === "1"; } catch (e) { /* 무시 */ }
+  if (q.has("nointro") || q.has("cam") || q.has("facts") || q.has("snap") || (location.hash.length > 1 && seen && !q.has("introT"))) return null;
+  const freeze = q.has("introT") ? +q.get("introT") : null;
+  const G = new THREE.Group(); scene.add(G);
+  const portrait = innerWidth / innerHeight < 0.9;
+  const lines = portrait ? ["3D", "과학", "실험실"] : ["3D 과학 실험실"];
+  const EM = portrait ? 1.9 : 2.1, LH = EM * 1.22, TZ = Z_START + 16, TY = portrait ? 3.4 : 2.9, C = new THREE.Vector3(0, TY, TZ);
+  const T_LAND = 2.7, T_PUSH = 3.1, T_FLY = 4.6, T_END = 7.3, bloom0 = bloom.strength, fov0 = camera.fov;
+  const rnd = (a, b) => a + Math.random() * (b - a), outCubic = (u) => 1 - Math.pow(1 - u, 3), sstep = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+
+  // 글자
+  const geoOf = {};
+  function glyphGeo(ch) {
+    if (geoOf[ch]) return geoOf[ch];
+    const sp = new THREE.ShapePath(), re = /([MLQCZ])([^MLQCZ]*)/g; let m;
+    while ((m = re.exec(GLYPHS[ch].d))) { const v = m[2].trim().split(" ").map(Number);
+      if (m[1] === "M") sp.moveTo(v[0], v[1]); else if (m[1] === "L") sp.lineTo(v[0], v[1]); else if (m[1] === "Q") sp.quadraticCurveTo(v[0], v[1], v[2], v[3]); else if (m[1] === "C") sp.bezierCurveTo(v[0], v[1], v[2], v[3], v[4], v[5]); }
+    const g = new THREE.ExtrudeGeometry(sp.toShapes(false), { depth: 0.2, bevelEnabled: true, bevelThickness: 0.028, bevelSize: 0.016, bevelSegments: 2, curveSegments: 6 });
+    g.translate(-GLYPHS[ch].w / 2, -0.37, -0.1); return (geoOf[ch] = g);
+  }
+  const letters = []; let maxW = 0;
+  lines.forEach((ln, li) => {
+    const adv = [...ln].map((ch) => (ch === " " ? 0.4 : GLYPHS[ch].w + 0.03)), wd = adv.reduce((a, b) => a + b, 0) * EM; maxW = Math.max(maxW, wd);
+    let x = -wd / 2; const y = TY + ((lines.length - 1) / 2 - li) * LH;
+    [...ln].forEach((ch, k) => {
+      const a = adv[k] * EM; if (ch !== " ") {
+        const mat = new THREE.MeshStandardMaterial({ color: 0xa9c4ee, metalness: 0.85, roughness: 0.32, emissive: 0x10305a, emissiveIntensity: 0.06, envMapIntensity: 2.4 });
+        const mesh = new THREE.Mesh(glyphGeo(ch), mat); mesh.scale.setScalar(EM); G.add(mesh);
+        const home = new THREE.Vector3(x + a / 2, y, TZ), dir = new THREE.Vector3(rnd(0.15, 1), rnd(-0.15, 1), rnd(-0.3, 0.45)).normalize();   // 카메라가 도는 쪽(왼쪽)을 피해 오른쪽·위에서 날아온다
+        const from = home.clone().addScaledVector(dir, rnd(30, 46)), ctrl = home.clone().lerp(from, 0.45).add(new THREE.Vector3(rnd(-10, 10), rnd(-6, 9), rnd(-8, 8)));
+        const i = letters.length;
+        letters.push({ mesh, mat, home, from, ctrl, t0: 0.1 + i * 0.125, dur: 1.5, axis: new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize(), turns: rnd(1.5, 3.2) * (Math.random() < 0.5 ? -1 : 1),
+          out: new THREE.Vector3(home.x + rnd(-0.6, 0.6), (home.y - 1.3) * 1.2 + rnd(0, 0.8), rnd(-0.3, 0.5)).normalize(), ph: rnd(0, 6.28) });
+      }
+      x += a;
+    });
+  });
+
+  let grid;
+  // 무대: 별 · 바닥 모눈 · 떠도는 정다면체 · 빛 · 충격 고리 · 입구 문틀
+  {
+    const n = 900, p = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const v = new THREE.Vector3(rnd(-1, 1), rnd(-0.15, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(34, 80)); p[i * 3] = v.x; p[i * 3 + 1] = v.y; p[i * 3 + 2] = v.z + TZ; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+    G.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xcfd8ff, size: 0.16, sizeAttenuation: true, transparent: true, opacity: 0.85, fog: false })));
+    grid = new THREE.GridHelper(120, 60, 0x3a5a9a, 0x1c2444); grid.position.set(0, 0.01, TZ + 20); grid.material.transparent = true; grid.material.opacity = 0.55; G.add(grid);
+  }
+  const solids = [new THREE.IcosahedronGeometry(1, 1), new THREE.TorusGeometry(1, 0.03, 4, 48), new THREE.OctahedronGeometry(1), new THREE.SphereGeometry(0.9, 10, 7), new THREE.TorusGeometry(1.1, 0.03, 4, 48), new THREE.TorusKnotGeometry(0.7, 0.22, 60, 8)].map((g, i) => {
+    const m = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: [0x8fd0ff, 0xff8fb8, 0x8be8b0, 0xc9b0ff, 0xffd98a, 0x8fd0ff][i], transparent: true, opacity: 0.75 }));
+    m.userData = { a: (i / 6) * Math.PI * 2, r: maxW / 2 + rnd(2.5, 5.5), y: TY + rnd(-1.6, 3.2), s: rnd(0.2, 0.42) }; m.scale.setScalar(rnd(0.8, 1.5)); G.add(m); return m;
+  });
+  const lamps = [0x6fc3ff, 0xb48cff, 0x7dffd0].map((c) => { const l = new THREE.PointLight(c, 0, 60, 1.5); G.add(l); return l; });
+  const key = new THREE.SpotLight(0xe6efff, 0, 80, 0.55, 0.6, 1.2); key.position.set(0, TY + 9, TZ + 14); key.target.position.copy(C); G.add(key, key.target);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 128), new THREE.MeshBasicMaterial({ color: 0xa8d4ff, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
+  ring.position.copy(C); G.add(ring);
+  {
+    const fm = new THREE.MeshBasicMaterial({ color: 0x8fb8ff, toneMapped: false }), z = Z_START + 1.2, t = 0.14;
+    for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(t, H + t, t), fm); b.position.set(sx * (W / 2 + t / 2), (H + t) / 2, z); G.add(b); }
+    const top = new THREE.Mesh(new THREE.BoxGeometry(W + 2 * t, t, t), fm); top.position.set(0, H + t / 2, z); G.add(top);
+    const mask = new THREE.MeshBasicMaterial({ color: 0x070a16 });   // 문틀 둘레의 어두운 벽: 복도 바깥이 비쳐 보이지 않게
+    for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), mask); b.position.set(sx * (W / 2 + t + 30), 20, z - 0.1); G.add(b); }
+    const up = new THREE.Mesh(new THREE.PlaneGeometry(W + 2 * t, 40), mask); up.position.set(0, H + t + 20, z - 0.1); G.add(up);
+  }
+  // 문을 가리는 어두운 막: 글자가 다 모인 뒤에 걷혀 복도가 드러난다
+  const cover = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ color: 0x060914, transparent: true, fog: false })); cover.position.set(0, H / 2, Z_START + 1.15); G.add(cover);
+  let sub = null;
+  // 밝은 복도와 달리 첫 화면은 어두운 무대: 배경·안개를 어둡게 두었다가 복도로 들어가며 원래 색으로 돌린다
+  const bg0 = scene.background.clone(), fog0 = scene.fog.color.clone(), fogD0 = scene.fog.density, DARK = new THREE.Color(0x060914);
+  const setBack = (v) => { for (const m of backStuff) m.visible = v; };
+
+  // 카메라 길
+  const tanH = Math.tan((camera.fov * Math.PI) / 360), D = Math.max(9, 1.14 * Math.max((maxW / 2 + 0.8) / (tanH * camera.aspect), ((lines.length * LH) / 2 + 0.9) / tanH));
+  const END = new THREE.Vector3(0, EYE, Z_START - 0.5), pB = C.clone().add(new THREE.Vector3(0, -0.55, D * 0.88)), pos = new THREE.Vector3(), look = new THREE.Vector3(), far = new THREE.Vector3(0, EYE, Z_START - 40);
+  const Q = new THREE.Quaternion(), V = new THREE.Vector3();
+  let T = 0, on = false, done = false, skipBtn = null, pend = null;
+
+  function place(T) {
+    // 글자
+    for (const L of letters) {
+      const u = Math.min(1, Math.max(0, (T - L.t0) / L.dur)), e = outCubic(u), k = 1 - e, land = T - (L.t0 + L.dur);
+      V.copy(L.from).multiplyScalar(k * k).addScaledVector(L.ctrl, 2 * k * e).addScaledVector(L.home, e * e); L.mesh.position.copy(V);
+      L.mesh.quaternion.setFromAxisAngle(L.axis, k * L.turns * Math.PI * 2);
+      let sc = EM * (0.35 + 0.65 * e);
+      if (land > 0) { sc = EM * (1 + 0.22 * Math.exp(-land * 7) * Math.cos(land * 16)); L.mesh.position.y += Math.sin(T * 1.4 + L.ph) * 0.035; L.mesh.rotation.y = Math.sin(T * 0.9 + L.ph) * 0.06; }
+      L.mesh.scale.setScalar(sc); L.mesh.visible = T >= L.t0;
+    }
+    const F = T > T_LAND ? Math.exp(-(T - T_LAND) * 2.6) : 0, rise = sstep(T / 1.2);
+    for (const L of letters) L.mat.emissiveIntensity = 0.06 + 0.22 * F + (T > L.t0 + L.dur ? 0.18 * Math.exp(-(T - L.t0 - L.dur) * 5) : 0);
+    // 빛
+    lamps.forEach((l, i) => { const a = T * (0.9 + i * 0.35) + i * 2.1; l.position.set(Math.cos(a) * (maxW / 2 + 1.5), TY + Math.sin(a * 1.3) * 3, TZ + 3.5 + Math.sin(a) * 4); l.intensity = rise * (8 + 26 * F); });
+    key.intensity = rise * (28 + 60 * F); key.angle = 0.4 + 0.25 * Math.sin(T * 0.8);
+    bloom.strength = 0.14 + 0.2 * F;
+    const rt = T - T_LAND; ring.visible = rt > 0 && rt < 1.3; if (ring.visible) { ring.scale.setScalar(0.5 + rt * (maxW * 0.9)); ring.material.opacity = Math.max(0, 0.5 * (1 - rt / 1.3)); }
+    for (const m of solids) { const d = m.userData, a = d.a + T * d.s; m.position.set(Math.cos(a) * d.r, d.y + Math.sin(T * 0.7 + d.a) * 0.5, TZ - 1 + Math.sin(a) * 4); m.rotation.set(T * 0.6 + d.a, T * 0.45, 0); }
+    cover.material.opacity = 1 - sstep((T - (T_FLY - 0.7)) / 1.0); cover.visible = cover.material.opacity > 0.01;
+    grid.material.opacity = 0.55 * cover.material.opacity; grid.visible = cover.visible;
+    if (sub) sub.material.opacity = sstep((T - T_LAND - 0.2) / 0.6) * (1 - sstep((T - T_FLY) / 0.5));
+    // 카메라
+    let roll = 0, fov = fov0;
+    if (T < T_PUSH) {
+      const e = outCubic(T / T_PUSH), ph = -1.3 * (1 - e), r = D * (1.75 - 0.75 * e), h = 5.2 * (1 - e) + 0.35 * e;
+      pos.set(C.x + Math.sin(ph) * r, TY + h, TZ + Math.cos(ph) * r); look.copy(C); roll = 0.3 * (1 - e);
+    } else if (T < T_FLY) {
+      const u = (T - T_PUSH) / (T_FLY - T_PUSH), e = sstep(u), ph = 0.1 * Math.sin(u * Math.PI);
+      pos.set(Math.sin(ph) * D, TY + 0.35 - 0.9 * e, TZ + D * (1 - 0.12 * e)); look.copy(C); roll = -0.04 * Math.sin(u * Math.PI);
+    } else {
+      const u = Math.min(1, (T - T_FLY) / (T_END - T_FLY)), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      pos.lerpVectors(pB, END, e); look.lerpVectors(C, far, sstep(e * 1.7)); fov = fov0 + 16 * Math.sin(Math.PI * Math.min(1, u * 1.15)); roll = 0.05 * Math.sin(u * Math.PI * 2);
+      const b = sstep((TZ + 8 - pos.z) / 8);   // 카메라가 다가오면 글자가 양옆으로 갈라진다
+      if (b > 0) for (const L of letters) { L.mesh.position.addScaledVector(L.out, b * 11); L.mesh.quaternion.multiply(Q.setFromAxisAngle(L.axis, b * 4)); }
+      bloom.strength = bloom0 + (0.14 - bloom0) * (1 - u) + 0.12 * Math.sin(Math.PI * u) * (1 - u);
+    }
+    camera.position.copy(pos); camera.lookAt(look); camera.rotateZ(roll);
+    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    setBack(pos.z < Z_START + 0.75);
+    { const k = sstep((Z_START + 2.6 - pos.z) / 2.6); scene.background.copy(DARK).lerp(bg0, k); scene.fog.color.copy(DARK).lerp(fog0, k); scene.fog.density = fogD0 * (0.25 + 0.75 * k); }
+  }
+  function finish() {
+    if (done) return; done = true; on = false;
+    scene.remove(G); G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+    setBack(true); scene.background.copy(bg0); scene.fog.color.copy(fog0); scene.fog.density = fogD0; bloom.strength = bloom0; camera.fov = fovFor(camera.aspect); camera.updateProjectionMatrix();
+    camera.position.copy(END); yaw = 0; pitch = -0.02; setMode("walk");
+    document.body.classList.remove("intro"); if (skipBtn) skipBtn.remove(); removeEventListener("keydown", onKey, true);
+    if (pend) { const f = pend; pend = null; setTimeout(f, 400); }
+  }
+  function onKey(e) { if (on) { e.stopPropagation(); finish(); } }
+  document.body.classList.add("intro");
+  return {
+    start() {
+      mode = "intro"; on = true; T = 0; setBack(false); try { sessionStorage.setItem("sg.intro", "1"); } catch (e) { /* 무시 */ }
+      const tex = canvasTex(1600, 150, (g, w, h) => { g.textAlign = "center"; g.textBaseline = "middle"; g.font = '500 62px "Noto Sans KR"'; g.fillStyle = "#e9ecff"; g.fillText("복도를 걸으며 문을 열면, 과학이 펼쳐집니다", w / 2, h / 2); });
+      const sw = Math.min(maxW * 0.95, portrait ? 7.2 : 11); sub = new THREE.Mesh(new THREE.PlaneGeometry(sw, (sw * 150) / 1600), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, fog: false }));
+      sub.position.set(0, TY - (lines.length * LH) / 2 - 0.55, TZ + 0.2); G.add(sub);
+      skipBtn = document.createElement("button"); skipBtn.id = "introSkip"; skipBtn.className = "glass"; skipBtn.textContent = "건너뛰기 ▸"; skipBtn.onclick = finish; document.body.appendChild(skipBtn);
+      addEventListener("keydown", onKey, true);
+      place(freeze ?? 0);
+    },
+    after(f) { if (done) setTimeout(f, 600); else pend = f; },   // 첫 화면이 끝난 뒤에 할 일(주소의 #방이름 으로 들어가기)
+    tick(dt) { if (!on) return; if (freeze !== null) { place(freeze); return; } T += dt; if (T >= T_END) finish(); else place(T); },
+  };
+})();
+
 // ───────────────────────── 매 프레임 ─────────────────────────
 const clock = new THREE.Clock();
 let hintFade = 0;
@@ -1906,7 +2065,7 @@ function frame() {
     if ((f || s) && !hintFade) { hintFade = 1; document.getElementById("hint").style.opacity = .55; }
     camera.position.y = EYE + ((f || s) ? Math.sin(t * 9) * 0.022 : 0);
   }
-  camera.rotation.set(pitch, yaw, 0);
+  if (mode === "intro") intro.tick(dt); else camera.rotation.set(pitch, yaw, 0);
   if (room) room.deco.forEach((m, i) => { m.rotation.y = t * (0.5 + i * 0.2); m.rotation.x = t * 0.3; m.position.y = 1.15 + Math.sin(t * 1.4 + i) * 0.12; });
   const pa = dustGeo.attributes.position.array;
   for (let i = 0; i < dustN; i++) {
@@ -1938,14 +2097,15 @@ addEventListener("resize", () => {
   addBoards();
   signPlane(5.2, 2.015, endTex(), 0, 2.15, Z_END - 0.86);
   wallBox(0, 1.12, Z_END - 0.8, 4.8, 0.04, 0.14, railMat);   // 분필 받침
-  signPlane(4.8, 0.9, welcomeTex(), 0, H - 0.75, Z_START + 0.85, Math.PI);   // 뒤돌면 보이는 입구 표지
+  backStuff.push(signPlane(4.8, 0.9, welcomeTex(), 0, H - 0.75, Z_START + 0.85, Math.PI));   // 뒤돌면 보이는 입구 표지
   setMode("walk");
-  const ld = document.getElementById("load"); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
+  if (intro) intro.start();
+  const ld = document.getElementById("load"); ld.remove();
   frame();
   if (location.search.includes("dbg")) window.G = { Z_END, camera, enterRoom, exitRoom, jumpTo, setYaw: (y, p = -0.02) => { yaw = y; pitch = p; }, doors, P };
   if (location.search.includes("dbg")) setInterval(() => { document.title = mode + " " + camera.position.toArray().map((v) => v.toFixed(2)).join(",") + " yaw " + yaw.toFixed(2); }, 100);
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h) { const k = P.findIndex((p) => slug(p) === h); if (k >= 0) setTimeout(() => enterRoom(k), 600); }
+  if (h) { const k = P.findIndex((p) => slug(p) === h); if (k >= 0) (intro ? intro.after : (f) => setTimeout(f, 600))(() => enterRoom(k)); }
 })();
 </script>
 </body>
