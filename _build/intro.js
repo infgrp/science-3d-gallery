@@ -29,7 +29,7 @@ const intro = (() => {
     let x = -wd / 2; const y = TY + ((lines.length - 1) / 2 - li) * LH;
     [...ln].forEach((ch, k) => {
       const a = adv[k] * EM; if (ch !== " ") {
-        const mat = new THREE.MeshStandardMaterial({ color: 0xa9c4ee, metalness: 0.85, roughness: 0.32, emissive: 0x10305a, emissiveIntensity: 0.06, envMapIntensity: 2.4 });
+        const mat = new THREE.MeshStandardMaterial({ color: 0x7f9acb, metalness: 0.85, roughness: 0.4, emissive: 0x10305a, emissiveIntensity: 0.04, envMapIntensity: 1.5 });
         const mesh = new THREE.Mesh(glyphGeo(ch), mat); mesh.scale.setScalar(EM); G.add(mesh);
         const home = new THREE.Vector3(x + a / 2, y, TZ), dir = new THREE.Vector3(rnd(0.15, 1), rnd(-0.15, 1), rnd(-0.3, 0.45)).normalize();   // 카메라가 도는 쪽(왼쪽)을 피해 오른쪽·위에서 날아온다
         const from = home.clone().addScaledVector(dir, rnd(30, 46)), ctrl = home.clone().lerp(from, 0.45).add(new THREE.Vector3(rnd(-10, 10), rnd(-6, 9), rnd(-8, 8)));
@@ -90,11 +90,11 @@ const intro = (() => {
       L.mesh.scale.setScalar(sc); L.mesh.visible = T >= L.t0;
     }
     const F = T > T_LAND ? Math.exp(-(T - T_LAND) * 2.6) : 0, rise = sstep(T / 1.2);
-    for (const L of letters) L.mat.emissiveIntensity = 0.06 + 0.22 * F + (T > L.t0 + L.dur ? 0.18 * Math.exp(-(T - L.t0 - L.dur) * 5) : 0);
+    for (const L of letters) L.mat.emissiveIntensity = 0.04 + 0.12 * F + (T > L.t0 + L.dur ? 0.1 * Math.exp(-(T - L.t0 - L.dur) * 5) : 0);
     // 빛
-    lamps.forEach((l, i) => { const a = T * (0.9 + i * 0.35) + i * 2.1; l.position.set(Math.cos(a) * (maxW / 2 + 1.5), TY + Math.sin(a * 1.3) * 3, TZ + 3.5 + Math.sin(a) * 4); l.intensity = rise * (8 + 26 * F); });
-    key.intensity = rise * (28 + 60 * F); key.angle = 0.4 + 0.25 * Math.sin(T * 0.8);
-    bloom.strength = 0.14 + 0.2 * F;
+    lamps.forEach((l, i) => { const a = T * (0.9 + i * 0.35) + i * 2.1; l.position.set(Math.cos(a) * (maxW / 2 + 1.5), TY + Math.sin(a * 1.3) * 3, TZ + 3.5 + Math.sin(a) * 4); l.intensity = rise * (4.5 + 14 * F); });
+    key.intensity = rise * (15 + 32 * F); key.angle = 0.4 + 0.25 * Math.sin(T * 0.8);
+    bloom.strength = 0.08 + 0.1 * F;
     const rt = T - T_LAND; ring.visible = rt > 0 && rt < 1.3; if (ring.visible) { ring.scale.setScalar(0.5 + rt * (maxW * 0.9)); ring.material.opacity = Math.max(0, 0.5 * (1 - rt / 1.3)); }
     for (const m of solids) { const d = m.userData, a = d.a + T * d.s; m.position.set(Math.cos(a) * d.r, d.y + Math.sin(T * 0.7 + d.a) * 0.5, TZ - 1 + Math.sin(a) * 4); m.rotation.set(T * 0.6 + d.a, T * 0.45, 0); }
     cover.material.opacity = 1 - sstep((T - (T_FLY - 0.7)) / 1.0); cover.visible = cover.material.opacity > 0.01;
@@ -113,7 +113,7 @@ const intro = (() => {
       pos.lerpVectors(pB, END, e); look.lerpVectors(C, far, sstep(e * 1.7)); fov = fov0 + 16 * Math.sin(Math.PI * Math.min(1, u * 1.15)); roll = 0.05 * Math.sin(u * Math.PI * 2);
       const b = sstep((TZ + 8 - pos.z) / 8);   // 카메라가 다가오면 글자가 양옆으로 갈라진다
       if (b > 0) for (const L of letters) { L.mesh.position.addScaledVector(L.out, b * 11); L.mesh.quaternion.multiply(Q.setFromAxisAngle(L.axis, b * 4)); }
-      bloom.strength = bloom0 + (0.14 - bloom0) * (1 - u) + 0.12 * Math.sin(Math.PI * u) * (1 - u);
+      bloom.strength = bloom0 + (0.08 - bloom0) * (1 - u) + 0.06 * Math.sin(Math.PI * u) * (1 - u);
     }
     camera.position.copy(pos); camera.lookAt(look); camera.rotateZ(roll);
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
