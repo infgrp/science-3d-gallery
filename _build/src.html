@@ -169,6 +169,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 // ───────────────────────── 전시 목록 ─────────────────────────
 const CATS = [
   { id: "astro", name: "천문 · 우주", icon: "🪐", color: "#ffb35c" },
+  { id: "earth", name: "지구과학", icon: "🌏", color: "#5fd6c8" },
   { id: "phys", name: "물리", icon: "⚛️", color: "#6fc3ff" },
   { id: "chem", name: "화학", icon: "🧪", color: "#7be3a4" },
   { id: "bio", name: "생물 · 복잡계", icon: "🐦", color: "#f58ac4" },
@@ -194,6 +195,18 @@ const P = [
     d: "암흑 물질이 만드는 회전 곡선과 밀도파 나선팔을 보여 주는 나선 은하." },
   { c: "astro", i: "🔆", n: "최적 수송 커스틱스", l: B, u: "https://infgrp.github.io/caustics-ot/",
     d: "유리판 표면을 설계해 햇빛이 바닥에 원하는 그림을 그리도록 모읍니다(최적 수송 문제)." },
+  { c: "earth", i: "🌀", n: "회전 원판과 전향력", l: B, u: "https://infgrp.github.io/coriolis-turntable-3d/", isNew: true,
+    d: "도는 원판 위에 잉크 묻힌 구슬을 몇 번이고 굴려 봅니다. 실험실에서 보면 곧게 가는 구슬이 원판 위에는 휜 자국을 남깁니다. 회전 방향과 속력을 바꿔 휘는 정도를 재고, 지구의 전향력으로 이어 봅니다." },
+  { c: "earth", i: "🌬️", n: "편서풍 파동 회전 수조", l: B, u: "https://infgrp.github.io/rossby-tank-3d/", isNew: true,
+    d: "가운데는 얼음물, 바깥은 더운물인 회전 수조에서 회전 속도와 온도 차를 바꿉니다. 느리게 돌리면 고리 모양으로 흐르고, 빠르게 돌리면 제트류가 구불구불한 파동이 됩니다. 지구의 편서풍 파동과 견주어 봅니다." },
+  { c: "earth", i: "🌐", n: "지진파와 지구 내부", l: B, u: "https://infgrp.github.io/seismic-waves-3d/", isNew: true,
+    d: "실제 속도 분포로 계산한 P파와 S파가 지구 속을 휘어 지나갑니다. 액체인 외핵 때문에 생기는 암영대가 지표에 띠로 나타나고, 주시 곡선과 PS시로 진앙을 찾습니다." },
+  { c: "earth", i: "🌊", n: "엘니뇨와 라니냐", l: B, u: "https://infgrp.github.io/enso-3d/", isNew: true,
+    d: "적도 태평양을 잘라 무역풍, 워커 순환, 따뜻한 해수층과 수온 약층의 기울기를 봅니다. 평상시·엘니뇨·라니냐로 바꾸면 동태평양 수온 약층의 깊이와 용승, 비 내리는 곳이 함께 달라집니다." },
+  { c: "earth", i: "🔭", n: "외계 행성 탐사", l: B, u: "https://infgrp.github.io/exoplanet-detection-3d/", isNew: true,
+    d: "행성이 별 앞을 지날 때의 식 현상, 앞쪽 별의 중력이 뒤쪽 별빛을 모으는 미세 중력 렌즈, 별의 시선 속도 변화를 장면과 광도 곡선으로 함께 봅니다. 행성 크기와 궤도를 바꾸면 곡선이 곧바로 달라집니다." },
+  { c: "earth", i: "🌋", n: "판 구조론", l: B, u: "https://infgrp.github.io/plate-tectonics-3d/", isNew: true,
+    d: "실제 지구 위의 판 경계를 보고, 발산형·수렴형·보존형 경계를 3D 단면으로 움직여 봅니다. 해령에서 새 지각이 생기고, 해구에서 판이 섭입하며, 변환 단층에서 어긋나는 모습과 지진·화산 분포를 살핍니다." },
   { c: "phys", i: "🧲", n: "가상 물리 실험실", l: "React + " + T, u: "https://physics-lab.infgrp.workers.dev",
     d: "고등학교 물리 실험 12가지를 화면 속 실험대에서 해 봅니다." },
   { c: "phys", i: "🔍", n: "3D 광학 실험실", l: T, u: "https://infgrp.github.io/lens-optics-3d/",
@@ -500,6 +513,33 @@ const POSTERS = {
       for (let x = -78; x <= 112; x += 3) { const y = -18 * Math.sin((x + 78) / 14); x === -78 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
       disc(g, 140, 0, 17, "#4f8fd8"); disc(g, 136, -4, 6, "#7cc46a"); } },
   ],
+  earth: [
+    { t: "지구 내부 구조", c: "지각 · 맨틀 · 외핵(액체) · 내핵(고체)", d: (g, ink, acc) => {
+      const R = 100; g.save(); g.beginPath(); g.moveTo(0, 95); g.arc(0, 95, 190, Math.PI * 1.2, Math.PI * 1.8); g.closePath(); g.clip();
+      [[190, "#7a5a3c"], [184, "#c8643c"], [104, "#f2b233"], [36, "#fbe7a0"]].forEach(([r, c]) => disc(g, 0, 95, r, c)); g.restore();
+      txt(g, "맨틀", 0, -55, "#fff", '700 22px "Noto Sans KR"'); txt(g, "외핵", 0, 25, ink, '700 22px "Noto Sans KR"'); txt(g, "내핵", 0, 78, ink, '700 20px "Noto Sans KR"'); } },
+    { t: "전향력", f: "f = 2Ω sin φ", c: "북반구에서는 오른쪽, 남반구에서는 왼쪽으로 휜다", d: (g, ink, acc) => {
+      disc(g, 0, 0, 92, "#cfe3f2"); g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 92, 0, TAU); g.stroke();
+      g.setLineDash([7, 6]); g.beginPath(); g.moveTo(-92, 0); g.lineTo(92, 0); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = acc; g.lineWidth = 5; g.beginPath(); g.moveTo(-10, -10); g.quadraticCurveTo(-8, -50, 34, -66); g.stroke(); arrow(g, 24, -62, 40, -68, acc, 5, 14);
+      g.beginPath(); g.moveTo(-10, 10); g.quadraticCurveTo(-8, 50, 34, 66); g.stroke(); arrow(g, 24, 62, 40, 68, acc, 5, 14);
+      txt(g, "적도", -128, 0, ink, '500 20px "Noto Sans KR"'); } },
+    { t: "판의 경계", c: "발산형(해령) · 수렴형(해구, 습곡 산맥) · 보존형(변환 단층)", d: (g, ink, acc) => {
+      [[-120, "발산형", 0], [0, "수렴형", 1], [120, "보존형", 2]].forEach(([x, n, k]) => {
+        g.fillStyle = "#d8c7a8"; g.strokeStyle = ink; g.lineWidth = 2.5;
+        for (const s of [-1, 1]) { g.fillRect(x + (s < 0 ? -46 : 4), -30, 42, 60); g.strokeRect(x + (s < 0 ? -46 : 4), -30, 42, 60); }
+        if (k === 0) { arrow(g, x - 8, 0, x - 40, 0, acc, 5, 12); arrow(g, x + 8, 0, x + 40, 0, acc, 5, 12); }
+        if (k === 1) { arrow(g, x - 42, 0, x - 10, 0, acc, 5, 12); arrow(g, x + 42, 0, x + 10, 0, acc, 5, 12); }
+        if (k === 2) { arrow(g, x - 25, 22, x - 25, -22, acc, 5, 12); arrow(g, x + 25, -22, x + 25, 22, acc, 5, 12); }
+        txt(g, n, x, 62, ink, '500 21px "Noto Sans KR"'); }); } },
+    { t: "엘니뇨", c: "무역풍이 약해지면 동태평양 수온이 오르고 수온 약층이 깊어진다", d: (g, ink, acc) => {
+      g.fillStyle = "#2f6fc8"; g.fillRect(-160, -10, 320, 90);
+      g.fillStyle = "#e8754a"; g.beginPath(); g.moveTo(-160, -10); g.lineTo(160, -10); g.lineTo(160, 22); g.lineTo(-160, 40); g.closePath(); g.fill();
+      g.strokeStyle = "#fff"; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(-160, 40); g.lineTo(160, 22); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = ink; g.lineWidth = 2.5; g.strokeRect(-160, -10, 320, 90);
+      arrow(g, 90, -50, -20, -50, acc, 4, 12); txt(g, "약한 무역풍", 40, -76, ink, '500 20px "Noto Sans KR"');
+      txt(g, "서", -140, -34, ink, '700 20px "Noto Sans KR"'); txt(g, "동", 140, -34, ink, '700 20px "Noto Sans KR"'); } },
+  ],
   phys: [
     { t: "뉴턴 운동 제2법칙", f: "F = ma", c: "알짜힘이 클수록, 질량이 작을수록 가속도가 크다", d: (g, ink, acc) => {
       g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.moveTo(-170, 62); g.lineTo(170, 62); g.stroke();
@@ -755,6 +795,83 @@ function blob(g, cx, cy, rf, n = 160) {
 }
 
 const ART = {
+  // ── 지구과학 ──
+  "coriolis-turntable-3d"(g) {
+    const dg = g.createRadialGradient(-30, -30, 10, 0, 0, 122); dg.addColorStop(0, "#f4f1e6"); dg.addColorStop(1, "#b9b3a0");
+    disc(g, 0, 0, 120, dg); g.strokeStyle = "#6d6858"; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 120, 0, TAU); g.stroke();
+    g.strokeStyle = "rgba(90,86,70,.35)"; g.lineWidth = 1.5; for (const r of [40, 80]) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
+    g.setLineDash([9, 8]); g.strokeStyle = "rgba(40,40,60,.55)"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -112); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = "#1f49c7"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath();
+    for (let i = 0; i <= 60; i++) { const s = i / 60, r = 108 * s, a = -Math.PI / 2 + 1.25 * s; i ? g.lineTo(r * Math.cos(a), r * Math.sin(a)) : g.moveTo(0, 0); }
+    g.stroke(); ball(g, 108 * Math.cos(-Math.PI / 2 + 1.25), 108 * Math.sin(-Math.PI / 2 + 1.25), 11, "#3d6bff");
+    disc(g, 0, 0, 6, "#444");
+    g.strokeStyle = "#ff8a3d"; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 134, Math.PI * 0.62, Math.PI * 0.98); g.stroke();
+    arrow(g, 134 * Math.cos(Math.PI * 0.66), 134 * Math.sin(Math.PI * 0.66), 134 * Math.cos(Math.PI * 0.6), 134 * Math.sin(Math.PI * 0.6), "#ff8a3d", 5, 14);
+  },
+  "rossby-tank-3d"(g) {
+    const og = g.createRadialGradient(0, 0, 30, 0, 0, 128); og.addColorStop(0, "#2f6fe0"); og.addColorStop(0.5, "#7fb7d8"); og.addColorStop(1, "#e2603a");
+    disc(g, 0, 0, 126, og);
+    const jet = (r0, amp, ph) => { g.beginPath(); for (let i = 0; i <= 200; i++) { const t = (i / 200) * TAU, r = r0 + amp * Math.cos(5 * t + ph); i ? g.lineTo(r * Math.cos(t), r * Math.sin(t)) : g.moveTo(r * Math.cos(t), r * Math.sin(t)); } g.closePath(); };
+    g.save(); jet(80, 20, 0); g.clip(); disc(g, 0, 0, 128, "rgba(60,120,235,.75)"); g.restore();
+    glowOn(g, "#fff", 12); g.strokeStyle = "#ffffff"; g.lineWidth = 5; jet(80, 20, 0); g.stroke(); glowOff(g);
+    g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 2; jet(100, 12, 0.3); g.stroke(); jet(60, 12, -0.3); g.stroke();
+    const ig = g.createRadialGradient(-8, -8, 2, 0, 0, 34); ig.addColorStop(0, "#ffffff"); ig.addColorStop(1, "#a9d4ff");
+    disc(g, 0, 0, 32, ig); g.strokeStyle = "#dfe6f5"; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 32, 0, TAU); g.stroke();
+    g.strokeStyle = "#e8ecf8"; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 127, 0, TAU); g.stroke();
+  },
+  "seismic-waves-3d"(g) {
+    const R = 124;
+    disc(g, 0, 0, R, "#b8552e"); disc(g, 0, 0, R * 0.546, "#f0a43a"); disc(g, 0, 0, R * 0.19, "#fff0c0");
+    g.strokeStyle = "#3c6fd6"; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    const ray = (deg, col, lw) => { const a0 = -Math.PI / 2, a1 = a0 + (deg * Math.PI) / 180, d = Math.abs(deg) / 180;
+      const x0 = R * Math.cos(a0), y0 = R * Math.sin(a0), x1 = R * Math.cos(a1), y1 = R * Math.sin(a1), am = (a0 + a1) / 2, rm = R * (1 - 0.95 * d);
+      g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(rm * Math.cos(am) * (1 - d * 0.5), rm * Math.sin(am) * (1 - d * 0.5), x1, y1); g.stroke(); };
+    for (const d of [35, 65, 98]) { ray(d, "#ffe98a", 3); ray(-d, "#8fe3ff", 3); }
+    g.strokeStyle = "#ffe98a"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -R); g.quadraticCurveTo(18, -40, 22, 0); g.quadraticCurveTo(26, 60, 46, R * 0.89); g.stroke();
+    g.strokeStyle = "rgba(10,12,30,.85)"; g.lineWidth = 12;
+    for (const s of [1, -1]) { g.beginPath(); const a = Math.PI / 2 - s * (103 * Math.PI) / 180 + Math.PI, b = Math.PI / 2 - s * (142 * Math.PI) / 180 + Math.PI; g.arc(0, 0, R + 2, Math.min(a, b), Math.max(a, b)); g.stroke(); }
+    sparkle(g, 0, -R, 13, "#ff5a4a");
+  },
+  "enso-3d"(g) {
+    g.save(); g.beginPath(); g.rect(-128, -10, 256, 112); g.clip();
+    const sg = g.createLinearGradient(0, -10, 0, 100); sg.addColorStop(0, "#2a66c8"); sg.addColorStop(1, "#0d2350"); g.fillStyle = sg; g.fillRect(-128, -10, 256, 112);
+    const wg = g.createLinearGradient(-128, 0, 128, 0); wg.addColorStop(0, "#ff5a3a"); wg.addColorStop(0.55, "#ffb347"); wg.addColorStop(1, "#6fd0ff");
+    g.fillStyle = wg; poly(g, [[-128, -10], [128, -10], [128, 6], [40, 26], [-40, 52], [-128, 66]], true); g.fill();
+    g.strokeStyle = "#fff"; g.lineWidth = 3; g.setLineDash([8, 6]); poly(g, [[-128, 66], [-40, 52], [40, 26], [128, 6]]); g.stroke(); g.setLineDash([]);
+    g.restore();
+    arrow(g, 104, 90, 104, 22, "#9fe3ff", 5, 13);
+    g.strokeStyle = "#e9edff"; g.lineWidth = 4; g.beginPath(); g.ellipse(0, -66, 100, 36, 0, Math.PI * 0.1, Math.PI * 1.9); g.stroke();
+    arrow(g, 60, -32, -70, -32, "#e9edff", 5, 14);
+    arrow(g, -98, -40, -98, -86, "#ff9a6a", 5, 13); arrow(g, 98, -86, 98, -40, "#8fc8ff", 5, 13);
+    for (const [x, y, r] of [[-108, -112, 15], [-90, -120, 19], [-70, -112, 15]]) disc(g, x, y, r, "#f3f6ff");
+    g.strokeStyle = "#8fc8ff"; g.lineWidth = 2.5; for (const x of [-106, -92, -78]) { g.beginPath(); g.moveTo(x, -94); g.lineTo(x - 5, -80); g.stroke(); }
+    poly(g, [[-128, -10], [-128, 102], [128, 102], [128, -10]]); g.strokeStyle = "rgba(233,237,255,.5)"; g.lineWidth = 2; g.stroke();
+  },
+  "exoplanet-detection-3d"(g) {
+    glowOn(g, "#ffb347", 36);
+    const sg = g.createRadialGradient(-10, -52, 4, 0, -42, 62); sg.addColorStop(0, "#fffbe0"); sg.addColorStop(0.55, "#ffd76a"); sg.addColorStop(1, "#f0801e");
+    disc(g, 0, -42, 60, sg); glowOff(g);
+    g.strokeStyle = "rgba(233,237,255,.35)"; g.lineWidth = 2; g.beginPath(); g.ellipse(0, -36, 128, 20, 0, 0, TAU); g.stroke();
+    disc(g, -18, -24, 13, "#0a0d1c");
+    g.strokeStyle = "rgba(233,237,255,.5)"; g.lineWidth = 2; poly(g, [[-122, 40], [-122, 122], [124, 122]]); g.stroke();
+    glowOn(g, "#7fe7ff", 12); g.strokeStyle = "#7fe7ff"; g.lineWidth = 5; g.lineJoin = "round";
+    poly(g, [[-116, 62], [-44, 62], [-30, 100], [22, 100], [36, 62], [118, 62]]); g.stroke(); glowOff(g);
+    g.setLineDash([5, 6]); g.strokeStyle = "rgba(233,237,255,.4)"; g.lineWidth = 2; poly(g, [[-18, -8], [-18, 96]]); g.stroke(); g.setLineDash([]);
+  },
+  "plate-tectonics-3d"(g) {
+    g.save(); g.beginPath(); g.rect(-128, -40, 256, 150); g.clip();
+    g.fillStyle = "#c2501f"; g.fillRect(-128, -40, 256, 150);
+    const mg = g.createLinearGradient(0, 20, 0, 110); mg.addColorStop(0, "#e0762a"); mg.addColorStop(1, "#8f2c12"); g.fillStyle = mg; g.fillRect(-128, 14, 256, 96);
+    g.fillStyle = "#39465e"; poly(g, [[-128, -6], [-6, -6], [70, 96], [48, 110], [-22, 12], [-128, 12]], true); g.fill();
+    g.fillStyle = "#2f7fd6"; poly(g, [[-128, -22], [-2, -22], [-6, -6], [-128, -6]], true); g.fill();
+    g.fillStyle = "#8a7a62"; poly(g, [[-2, -6], [20, -30], [44, -44], [62, -74], [78, -44], [128, -36], [128, 30], [22, 30]], true); g.fill();
+    g.fillStyle = "#5f8f4a"; poly(g, [[20, -30], [44, -44], [62, -74], [78, -44], [128, -36], [128, -26], [78, -34], [62, -60], [46, -34], [24, -22]], true); g.fill();
+    g.restore();
+    glowOn(g, "#ff7a2a", 16); g.strokeStyle = "#ffb347"; g.lineWidth = 5; poly(g, [[40, 62], [56, 10], [62, -70]]); g.stroke();
+    for (const [x, y] of [[54, -92], [66, -98], [72, -86]]) disc(g, x, y, 5, "#ff8a3d"); glowOff(g);
+    arrow(g, -110, 30, -56, 30, "#fff", 5, 13); arrow(g, 16, 46, 44, 84, "#fff", 5, 13); arrow(g, 120, 54, 84, 54, "#fff", 5, 13);
+    for (const [x, y] of [[4, 26], [24, 52], [44, 78]]) sparkle(g, x, y, 6, "#ffe98a");
+  },
   // ── 천문 ──
   "solar-system-3d"(g) {
     const tilt = -0.22, k = 0.42;
