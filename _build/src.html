@@ -233,6 +233,8 @@ const P = [
     d: "기본 입자 17가지에서 양성자·원자핵·원자까지 — 쿼크와 글루온의 색 가둠, 직접 만들어 보는 하드론, 베타 붕괴의 W 보손, 힉스 메커니즘으로 질량이 생기는 과정을 봅니다." },
   { c: "phys", i: "🧲", n: "로렌츠 힘", l: B, u: "https://infgrp.github.io/lorentz-force-3d/", isNew: true,
     d: "자기장 속 전자의 원운동과 나선, 속도 선택기와 E×B 표류, 홀 효과, 비전하 실험, 자기 병과 밴앨런대·오로라, 질량 분석기와 사이클로트론까지 — 음성 설명과 함께 전하가 휘는 까닭을 봅니다." },
+  { c: "phys", i: "💥", n: "입자 가속기 · 양자 충돌", l: `${T} · ${B} · WebAssembly`, u: "https://infgrp.github.io/particle-accelerator-3d/", isNew: true,
+    d: "쌍극 자석과 RF 공동으로 양성자·전자를 최고 에너지까지 가속하고, 싱크로트론 복사로 잃는 에너지를 봅니다. 두 빔의 파동 묶음이 부딪혀 Z·힉스 보손이 생기고 붕괴하는 순간을 검출기와 거품상자 사진으로 확인합니다." },
   { c: "chem", i: "⚛️", n: "3D 주기율표 · 원자 구조", l: B, u: "https://infgrp.github.io/periodic-table-3d/",
     d: "원소를 누르면 원자 모형이 펼쳐지고, 던지면 제자리로 돌아옵니다." },
   { c: "chem", i: "⚗️", n: "분자 반응실", l: B, u: "https://infgrp.github.io/reaction-lab-3d/",
@@ -1194,6 +1196,22 @@ const ART = {
     glowOn(g, "#bff4ff", 18); ball(g, ex, ey, 10, "#bff4ff"); glowOff(g);
     label(g, "v", ex + 30, ey + 58, "#5dff9a", "italic 700 20px serif"); label(g, "F", ex - 54, ey - 12, "#ffd24a", "italic 700 20px serif");
     label(g, "F = qv × B", 0, 138, "#a9c4e8", "italic 600 19px serif");
+  },
+  "particle-accelerator-3d"(g) {
+    // 원형 가속기 고리, 마주 도는 두 다발, 앞쪽 검출기에서 터져 나오는 색색의 비적
+    glowOn(g, "#58c8ff", 16); g.strokeStyle = "#58c8ff"; g.lineWidth = 7; g.beginPath(); g.ellipse(0, -40, 122, 50, 0, 0, TAU); g.stroke(); glowOff(g);
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.5; g.beginPath(); g.ellipse(0, -40, 122, 50, 0, 0, TAU); g.stroke();
+    for (const [an, c] of [[-2.2, "#ffa24a"], [-0.9, "#4aa8ff"]]) { const x = 122 * Math.cos(an), y = -40 + 50 * Math.sin(an); glowOn(g, c, 18); ball(g, x, y, 9, c); glowOff(g); }
+    const cx = 0, cy = 10;
+    g.fillStyle = "rgba(20,28,48,.85)"; g.strokeStyle = "#9aa6c8"; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, 34, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(154,166,200,.5)"; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 22, 0, TAU); g.stroke();
+    const trk = [["#46f59a", 0.3, 1], ["#ff5c70", 1.9, -1], ["#5cb6ff", 2.8, 1], ["#ffb347", 4.0, -1], ["#c792ff", 5.1, 1], ["#5cb6ff", 0.9, -1], ["#46f59a", 3.4, -1]];
+    g.lineWidth = 2.6; g.lineCap = "round";
+    for (const [c, a, sg] of trk) { glowOn(g, c, 10); g.strokeStyle = c; g.beginPath(); g.moveTo(cx, cy);
+      const L = 96, ex = cx + L * Math.cos(a), ey = cy + L * 0.8 * Math.sin(a), mx = cx + L * 0.5 * Math.cos(a + 0.35 * sg), my = cy + L * 0.4 * Math.sin(a + 0.35 * sg);
+      g.quadraticCurveTo(mx, my, ex, ey); g.stroke(); glowOff(g); }
+    glowOn(g, "#fff6d8", 22); ball(g, cx, cy, 7, "#fff6d8"); glowOff(g);
+    label(g, "√s = 1960 GeV", 0, 132, "#a9c4e8", "600 18px 'Noto Sans KR'");
   },
   // ── 화학 ──
   "periodic-table-3d"(g) {
