@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>3D 과학 실험실</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%AC%3C/text%3E%3C/svg%3E">
 <meta name="description" content="Babylon.js와 three.js로 만든 3D 과학 시뮬레이션 모음 — 복도를 걸으며 방에 들어가 보는 가상 전시관">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1246,7 +1247,8 @@ const ART = {
     stick(ox, oy, ...h1, 9); stick(ox, oy, ...h2, 9);
     ball(g, ox, oy, 31, "#ff5c5c"); ball(g, ...h1, 18, "#f2f4ff"); ball(g, ...h2, 18, "#f2f4ff");
     label(g, "104.5°", 0, 118, "rgba(233,237,255,.75)", "500 16px 'Noto Sans KR'");
-  },  "molecular-geometry-3d"(g) {
+  },
+  "molecular-geometry-3d"(g) {
     // 물 분자: 굽은 결합, 보라 비공유 전자쌍 두 개, 금빛 쌍극자 화살표
     const ox = 0, oy = -6, d = 70, an = (104.5 / 2) * (Math.PI / 180);
     const h1 = [ox - d * Math.sin(an), oy + d * Math.cos(an)], h2 = [ox + d * Math.sin(an), oy + d * Math.cos(an)];
@@ -2130,7 +2132,15 @@ addEventListener("resize", () => {
   if (location.search.includes("dbg")) window.G = { Z_END, camera, enterRoom, exitRoom, jumpTo, setYaw: (y, p = -0.02) => { yaw = y; pitch = p; }, doors, P };
   if (location.search.includes("dbg")) setInterval(() => { document.title = mode + " " + camera.position.toArray().map((v) => v.toFixed(2)).join(",") + " yaw " + yaw.toFixed(2); }, 100);
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h) { const k = P.findIndex((p) => slug(p) === h); if (k >= 0) setTimeout(() => enterRoom(k), 600); }
+  // #이름 → 그 방으로, #이름/lab (실험실을 연 채 새로 고침) → 방에 들어가 실험실까지 연다
+  if (h) {
+    const name = h.replace(/\/lab$/, ""), k = P.findIndex((p) => slug(p) === name);
+    if (k >= 0) {
+      try { history.replaceState(null, "", "#" + name); } catch (e) { /* 무시 */ }
+      const go = async () => { await enterRoom(k); if (h.endsWith("/lab") && roomK === k) openLab(k); };
+      setTimeout(go, 600);
+    }
+  }
 })();
 </script>
 </body>
