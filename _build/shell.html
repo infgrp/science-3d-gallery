@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D 과학 실험실</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%94%AC%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Babylon.js와 three.js로 만든 3D 과학 시뮬레이션 모음 — 복도를 걸으며 방에 들어가 보는 가상 전시관">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #e8e3d7;
+  --panel: rgba(251, 249, 244, 0.9);
+  --line: rgba(70, 80, 95, 0.2);
+  --ink: #23272f;
+  --sub: #59606d;
+  --dim: #7d8390;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font-family: "Noto Sans KR", system-ui, sans-serif; overflow: hidden; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#c.drag { cursor: grabbing; }
+#c.hot { cursor: pointer; }
+.glass { background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+#brand { position: fixed; top: 14px; left: 14px; padding: 10px 16px; z-index: 5; }
+#brand h1 { margin: 0; font-family: "Gowun Batang", serif; font-size: 22px; letter-spacing: -.01em;
+  color: #2f4b3e; }
+#brand p { margin: 2px 0 0; font-size: 12px; color: var(--sub); }
+
+#tools { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 5; }
+#tools button { padding: 9px 14px; font-size: 14px; }
+
+#hint { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); padding: 9px 16px; font-size: 13px;
+  color: var(--sub); white-space: nowrap; z-index: 4; transition: opacity .4s; }
+#hint b { color: var(--ink); font-weight: 500; }
+
+#zones { position: fixed; top: 98px; left: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 5; }
+#zones button { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; font-size: 14px; border-radius: 999px;
+  border-left: 4px solid var(--c); text-align: left; transition: background .2s, transform .2s; }
+#zones button:hover { background: #fffdf8; transform: translateX(3px); }
+#zones button.on { background: color-mix(in srgb, var(--c) 30%, #fffdf8); }
+#zones .n { font-size: 11px; color: var(--sub); margin-left: 2px; }
+#zones kbd { font: 500 11px "Noto Sans KR", sans-serif; color: var(--dim); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; margin-left: auto; }
+@media (pointer: coarse) { #zones kbd { display: none; } }
+@media (max-width: 560px) { #zones { top: auto; bottom: 64px; left: 8px; right: 8px; flex-direction: row; overflow-x: auto; }
+  #zones button { flex: none; padding: 6px 10px; font-size: 12px; } #zones .n { display: none; } #pad { bottom: 120px; } }
+#tip { position: fixed; pointer-events: none; padding: 10px 12px; max-width: 280px; font-size: 13px; z-index: 6;
+  opacity: 0; transition: opacity .15s; }
+#tip b { display: block; font-size: 15px; margin-bottom: 3px; }
+#tip span { color: var(--sub); }
+
+#pad { position: fixed; left: 16px; bottom: 70px; display: none; flex-direction: column; gap: 10px; z-index: 5; }
+#pad button { width: 58px; height: 58px; font-size: 22px; border-radius: 50%; }
+@media (pointer: coarse) { #pad { display: flex; } #hint .key { display: none; } }
+
+#room { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 140%); width: min(640px, calc(100% - 32px));
+  padding: 16px 18px; z-index: 7; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+#room.show { transform: translate(-50%, 0); }
+#room .row { display: flex; align-items: center; gap: 12px; }
+#room .ico { font-size: 30px; }
+#room h2 { margin: 0; font-size: 19px; }
+#room .lib { font-size: 12px; color: var(--sub); }
+#room p { margin: 8px 0 12px; font-size: 14px; color: var(--sub); line-height: 1.55; }
+#room .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+#room .go { flex: 1; text-align: center; text-decoration: none; padding: 11px 16px; border-radius: 12px; font-weight: 700;
+  color: #0a0d1c; background: var(--c, #ffb35c); }
+#room .back { padding: 11px 16px; border-radius: 12px; background: rgba(0,0,0,.05); border: 1px solid var(--line); }
+
+#list { position: fixed; top: 0; right: 0; height: 100%; width: min(380px, 100%); z-index: 8; padding: 18px 16px 30px;
+  overflow-y: auto; border-radius: 0; transform: translateX(105%); transition: transform .35s ease; }
+#list.show { transform: translateX(0); }
+#list header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+#list h3 { margin: 0; font-family: "Gowun Batang", serif; font-size: 20px; }
+#list .x { padding: 6px 12px; border-radius: 10px; background: rgba(0,0,0,.05); border: 1px solid var(--line); }
+#list h4 { margin: 18px 0 8px; font-size: 14px; color: color-mix(in srgb, var(--c) 55%, #000); letter-spacing: .02em; }
+.item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border-radius: 12px; margin-bottom: 4px;
+  border: 1px solid transparent; }
+.item:hover { background: rgba(0,0,0,.04); border-color: var(--line); }
+.item .i { font-size: 20px; width: 26px; text-align: center; }
+.item .t { flex: 1; min-width: 0; }
+.item .t button { background: none; border: 0; padding: 0; text-align: left; font-size: 14px; font-weight: 500; }
+.item .t small { display: block; color: var(--dim); font-size: 12px; margin-top: 2px; }
+.item a { color: var(--sub); font-size: 12px; text-decoration: none; white-space: nowrap; padding-top: 2px; }
+.item a:hover { color: var(--ink); }
+.new { color: #b7791f; font-size: 10px; font-weight: 700; margin-left: 5px; }
+
+#lab { position: fixed; inset: 0; z-index: 20; background: #03050c; display: none; }
+#lab.show { display: block; }
+#lab iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #03050c; }
+#labBar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 2; }
+#labBar button, #labBar a { padding: 10px 18px; border-radius: 999px; font: 700 15px "Noto Sans KR", sans-serif; color: #fff;
+  text-decoration: none; cursor: pointer; background: rgba(10,14,30,.72); border: 1px solid rgba(255,255,255,.28);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 22px rgba(0,0,0,.45); }
+#labBar #labBack { background: var(--c, #ffb35c); color: #0a0d1c; border-color: transparent; }
+#labBar a { font-weight: 500; font-size: 13px; }
+#labBar { align-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+#labBar.drag, #labBar.drag * { cursor: grabbing !important; }
+#labGrip { padding: 8px 9px; border-radius: 999px; font: 700 16px sans-serif; color: #fff; cursor: grab; background: rgba(10,14,30,.72);
+  border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 22px rgba(0,0,0,.45); }
+#brand, #tools, #zones, #hint, #pad { transition: opacity .9s; }
+body.intro #brand, body.intro #tools, body.intro #zones, body.intro #hint, body.intro #pad, body.intro #tip { opacity: 0 !important; pointer-events: none; }
+#introSkip { position: fixed; right: 18px; bottom: 18px; z-index: 8; padding: 9px 16px; border-radius: 999px; font-size: 14px; color: var(--ink); cursor: pointer; opacity: .9; }
+#load { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9; background: var(--bg); transition: opacity .6s; }
+#load div { text-align: center; color: var(--sub); }
+#load b { display: block; font-family: "Gowun Batang", serif; font-size: 30px; color: var(--ink); margin-bottom: 8px; }
+#nogl { display: none; position: fixed; inset: 0; padding: 80px 18px; text-align: center; color: var(--sub); }
+
+@media (max-width: 560px) {
+  #brand { padding: 8px 12px; } #brand h1 { font-size: 18px; } #brand p { display: none; }
+  #tools button { padding: 8px 11px; font-size: 13px; }
+  #hint { font-size: 12px; white-space: normal; width: calc(100% - 32px); text-align: center; bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { #room, #list { transition: none; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c" aria-label="3D 과학 실험실 복도"></canvas>
+
+<div id="brand" class="glass"><h1>3D 과학 실험실</h1><p id="stat"></p></div>
+<div id="tools">
+  <button class="glass" id="btnList" aria-controls="list">☰ 목록</button>
+  <button class="glass" id="btnExit" style="display:none">← 복도로</button>
+  <button class="glass" id="btnHome" title="입구로">⌂ 입구</button>
+</div>
+<nav id="zones" aria-label="분야로 바로 가기"></nav>
+<div id="hint" class="glass"><span class="key"><b>드래그</b> 둘러보기 · <b>W/S·화살표</b> 걷기 · </span><b>문</b>을 누르면 방으로 들어갑니다</div>
+<div id="tip" class="glass"></div>
+<div id="pad"><button class="glass" id="fw" aria-label="앞으로">▲</button><button class="glass" id="bw" aria-label="뒤로">▼</button></div>
+
+<div id="room" class="glass" role="dialog" aria-live="polite">
+  <div class="row"><span class="ico" id="rIco"></span><div><h2 id="rName"></h2><div class="lib" id="rLib"></div></div></div>
+  <p id="rDesc"></p>
+  <div class="btns"><a class="go" id="rGo">▶ 실험실 열기</a><button class="back" id="rBack">← 복도로 나가기</button></div>
+</div>
+
+<aside id="list" class="glass" aria-label="전체 목록">
+  <header><h3>전체 목록</h3><button class="x" id="listX">닫기</button></header>
+  <div id="listBody"></div>
+</aside>
+
+<div id="lab" role="dialog" aria-label="실험실">
+  <div id="labBar"><span id="labGrip" title="끌어서 옮기기 · 두 번 누르면 제자리로">⠿</span><button id="labBack">← 복도로 나가기</button><a id="labTab" target="_blank" rel="noopener">새 탭 ↗</a></div>
+  <iframe id="labFrame" title="실험실" allow="fullscreen; autoplay; xr-spatial-tracking; camera; microphone; accelerometer; gyroscope" allowfullscreen></iframe>
+</div>
+
+<div id="load"></div>
+<div id="nogl"></div>
+
+<!-- 전시 목록과 글자판 그리는 법: 페이지와 그림 일꾼(Web Worker)이 같은 글을 쓴다(paint.js 머리말) -->
+<script id="paintSrc">
+//@include cats.js
+//@include paint.js
+//@include art.js
+//@include facts.js
+</script>
+<script type="module">
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { Pass, FullScreenQuad } from "three/addons/postprocessing/Pass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+// 전시 목록(CATS · P · catOf)과 글자판 그리는 법(PAINT)은 위의 paintSrc 스크립트에 있다.
+
+// ───────────────────────── 목록(접근성 · WebGL 없을 때) ─────────────────────────
+const listBody = document.getElementById("listBody");
+for (const cat of CATS) {
+  const items = P.map((p, k) => ({ p, k })).filter(({ p }) => p.c === cat.id);
+  const sec = document.createElement("section");
+  sec.style.setProperty("--c", cat.color);
+  sec.innerHTML = `<h4>${cat.icon} ${cat.name} · ${items.length}</h4>` + items.map(({ p, k }) =>
+    `<div class="item"><span class="i">${p.i}</span><div class="t"><button data-k="${k}">${p.n}${p.isNew ? '<span class="new">NEW</span>' : ""}</button>
+     <small>${p.l}</small></div><a href="${p.u}?from=gallery" data-lab="${k}">바로 열기 ↗</a></div>`).join("");
+  listBody.appendChild(sec);
+}
+const nB = P.filter((p) => p.l === B).length;
+document.getElementById("stat").textContent = `${P.length}개 실험실 · Babylon.js ${nB} · three.js ${P.length - nB}`;
+const list = document.getElementById("list");
+const toggleList = (on) => list.classList.toggle("show", on ?? !list.classList.contains("show"));
+document.getElementById("btnList").onclick = () => toggleList();
+document.getElementById("listX").onclick = () => toggleList(false);
+
+function noWebGL() {
+  document.getElementById("load").style.display = "none";
+  document.getElementById("c").style.display = "none";
+  ["hint", "pad", "btnHome"].forEach((id) => document.getElementById(id).style.display = "none");
+  const n = document.getElementById("nogl"); n.style.display = "block";
+  n.textContent = "이 기기에서는 3D 복도를 열 수 없어 목록으로 보여 드립니다.";
+  toggleList(true); document.getElementById("listX").style.display = "none";
+}
+
+// ───────────────────────── 글자판 그림 ─────────────────────────
+// 그리는 법(PAINT)은 paintSrc 스크립트(paint.js)에 있다. 시작할 때(덮개 뒤에서) 쓰는 판은 여기서 바로 그리고,
+// 걸으면서 새로 보이는 판은 그림 일꾼(Web Worker)이 그린다(한 장에 5~30 ms 걸리는 그리기로 화면이 멈칫하지 않게).
+function canvasTex(w, h, draw) {   // 글자 없는 그림(천장 · 유리 너머 낮빛 등)
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  draw(cv.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+const FONT_FIX = new Set();   // 글꼴 조각을 받는 대로 다시 그릴 판들
+function paintTex(name, w, h, a = {}) {   // 그 자리에서 그린다. 덜 받은 글꼴 조각이 있었으면 받은 뒤 같은 캔버스에 다시 그린다
+  const cv = paintCanvas(name, w, h, a), t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const gaps = fontGaps(document.fonts, cv.fontUse);
+  if (gaps.length) {
+    const p = loadFonts(document.fonts, gaps).then(() => { paintCanvas(name, w, h, a, false, cv); t.needsUpdate = true; }).finally(() => FONT_FIX.delete(p));
+    FONT_FIX.add(p);
+  }
+  return t;
+}
+const fontsFixed = () => Promise.all([...FONT_FIX]);
+function jobTex(img) {   // 그림 일꾼이 준 그림(위아래를 뒤집어 그린 ImageBitmap) 또는 페이지에서 그린 캔버스
+  const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+  if (typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap) t.flipY = false;
+  return t;
+}
+function freeTex(t) { if (!t) return; t.dispose(); if (t.image && t.image.close) t.image.close(); }
+// 그림 일꾼: paintSrc 스크립트의 글을 그대로 일꾼으로 띄운다. 쓸 수 없는 브라우저(또는 ?nowk)에서는 페이지에서 그린다.
+const PJ = (() => {
+  const pend = new Map(); let wk = null, ok = false, seq = 0;
+  const ready = new Promise((res) => {
+    if (location.search.includes("nowk") || typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return res(false);
+    try { wk = new Worker(URL.createObjectURL(new Blob([document.getElementById("paintSrc").textContent], { type: "text/javascript" }))); }
+    catch (e) { return res(false); }
+    const to = setTimeout(() => res(false), 6000);
+    wk.onmessage = (e) => {
+      const d = e.data;
+      if ("ready" in d) { clearTimeout(to); res(!!d.ready); return; }
+      const p = pend.get(d.id); if (!p) { if (d.bmp) d.bmp.close(); return; }
+      pend.delete(d.id); clearTimeout(p.to); d.bmp ? p.res(d.bmp) : p.rej(new Error(d.err));
+    };
+    wk.onerror = (e) => {   // 일꾼이 죽으면 그 뒤로는 페이지에서 그린다
+      if (e && e.preventDefault) e.preventDefault();
+      clearTimeout(to); ok = false; res(false);
+      for (const p of pend.values()) { clearTimeout(p.to); p.rej(new Error("worker")); }
+      pend.clear();
+    };
+    const css = document.querySelector('link[href*="fonts.googleapis.com/css"]');
+    wk.postMessage({ init: 1, css: css ? css.href : "", gpu: location.search.includes("wkgpu") });   // ?wkgpu: 일꾼도 그래픽 칩으로 그린다(비교용)
+  }).then((v) => (ok = v));
+  async function job(name, w, h, a = {}) {
+    await ready;
+    if (ok) return new Promise((res, rej) => {
+      const id = ++seq, to = setTimeout(() => { pend.delete(id); rej(new Error("timeout")); }, 20000);
+      pend.set(id, { res, rej, to }); wk.postMessage({ id, name, w, h, a });
+    });
+    let cv = paintCanvas(name, w, h, a);
+    const gaps = fontGaps(document.fonts, cv.fontUse);
+    if (gaps.length) { await loadFonts(document.fonts, gaps); cv = paintCanvas(name, w, h, a, false, cv); }
+    return cv;
+  }
+  return { job, ready, get fast() { return ok; } };
+})();
+const glow = (hex, k) => new THREE.Color(hex).multiplyScalar(k);
+const basic = (c) => new THREE.MeshBasicMaterial({ color: c });
+
+// ───────────────────────── 복도 배치 ─────────────────────────
+// 실제 학교 복도의 치수(m): 폭 4.6, 천장 3.3, 미닫이문(문틀 안쪽) 1.2 × 2.1, 문 줄 사이(교실 한 칸) 5.4
+const W = 4.6, H = 3.3;
+const DW = 1.2, DH = 2.1;
+const GAP = 5.4;
+const slots = [];                 // {k, side, z, cat}
+const arches = [];                // {cat, z, z0, z1}
+let z = -3.6;
+for (const cat of CATS) {
+  const a = { cat, z: z + 1.7, z0: z + 1.7 };
+  arches.push(a);
+  const ks = P.map((p, k) => k).filter((k) => P[k].c === cat.id);
+  for (let j = 0; j < ks.length; j += 2) {
+    slots.push({ k: ks[j], side: -1, z, cat });
+    if (j + 1 < ks.length) slots.push({ k: ks[j + 1], side: 1, z, cat });
+    z -= GAP;
+  }
+  z -= 1.7;
+  a.z1 = z + 1.7;
+}
+const Z_START = 4, Z_END = z + 1.4;
+const LEN = Z_START - Z_END + 2, ZMID = (Z_START + Z_END) / 2;
+
+//@include hall.js
+//@include corridor.js
+// ───────────────────────── 이동 · 시선 ─────────────────────────
+let yaw = 0, pitch = -0.02;
+camera.position.set(0, EYE, Z_START - 0.5);
+let mode = "walk";     // walk | auto | room
+let curDoor = null, autoSince = 0;
+const keys = {};
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || location.search.includes("fast");
+const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function tween(ms, fn) {
+  if (location.search.includes("snap")) { fn(1); return Promise.resolve(); }   // 점검용: 애니메이션 없이 끝 상태로
+  ms = reduced ? Math.min(ms, 250) : ms;
+  return new Promise((res) => {
+    let t0 = null;   // 시작 시각도 requestAnimationFrame 의 시계로 잰다(시계 기준이 섞이면 진행률이 튄다)
+    const step = (now) => {
+      if (t0 === null) t0 = now;
+      const t = Math.min(1, Math.max(0, (now - t0) / ms)); fn(ease(t)); t < 1 ? requestAnimationFrame(step) : res();
+    };
+    requestAnimationFrame(step);
+  });
+}
+const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+async function moveTo(pos, yaw1, pitch1, ms) {
+  const p0 = camera.position.clone(), y0 = yaw, pt0 = pitch, dy = angDiff(y0, yaw1);
+  await tween(ms, (e) => { camera.position.lerpVectors(p0, pos, e); yaw = y0 + dy * e; pitch = pt0 + (pitch1 - pt0) * e; });
+}
+
+const roomUI = document.getElementById("room");
+let roomK = -1;
+const btnExit = document.getElementById("btnExit");
+function setMode(m) { mode = m; autoSince = m === "auto" ? performance.now() : 0; btnExit.style.display = m === "walk" ? "none" : ""; }
+function showRoomUI(k) {
+  const p = P[k], cat = catOf(p.c);
+  document.getElementById("rIco").textContent = p.i;
+  document.getElementById("rName").textContent = p.n;
+  document.getElementById("rLib").textContent = `${cat.icon} ${cat.name} · ${p.l}`;
+  document.getElementById("rDesc").textContent = p.d;
+  const go = document.getElementById("rGo"); go.href = p.u + "?from=gallery"; roomK = k;
+  roomUI.style.setProperty("--c", cat.color);
+  roomUI.classList.add("show");
+  try { history.replaceState(null, "", "#" + slug(p)); } catch (e) { /* 무시 */ }
+}
+async function enterRoom(k) {
+  if (mode !== "walk") return;
+  const d = doors[k]; if (!d) return;
+  setMode("auto"); curDoor = d; hideTip(); toggleList(false);
+  orderScreen(k);   // 문 앞까지 걷는 동안 그림 일꾼이 방 화면을 그린다
+  try {
+    const faceYaw = d.side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    const front = new THREE.Vector3(d.side * (W / 2 - 1.75), EYE, d.z);
+    const dist = camera.position.distanceTo(front);
+    await moveTo(front, faceYaw, -0.02, Math.min(2600, 500 + dist * 140));
+    room = buildRoom(d);
+    await tween(800, (e) => slideDoor(d, e));
+    await moveTo(new THREE.Vector3(d.side * (W / 2 + T_W + RD * 0.32), EYE, d.z), faceYaw, 0.03, 1500);
+  } catch (e) {
+    console.error(e);
+  } finally {
+    // 무엇이 실패해도 방 상태와 나가기 패널은 반드시 보인다
+    if (!room) { try { room = buildRoom(d); } catch (e) { console.error(e); } }
+    slideDoor(d, 1);
+    setMode("room");
+    showRoomUI(k);
+    if (P[k] && P[k].auto) openLab(k);   // 상영관: 들어서면 바로 상영
+  }
+}
+async function exitRoom(force = false) {
+  if (!curDoor || (mode !== "room" && !force)) return;
+  const d = curDoor; setMode("auto"); roomUI.classList.remove("show");
+  try {
+    await moveTo(new THREE.Vector3(d.side * (W / 2 - 1.75), EYE, d.z), d.side > 0 ? -Math.PI / 2 : Math.PI / 2, -0.02, force ? 300 : 1300);
+    await tween(force ? 200 : 650, (e) => slideDoor(d, 1 - e));
+    disposeRoom();
+    await moveTo(camera.position.clone(), 0, -0.02, 600);
+  } catch (e) {
+    console.error(e);
+  } finally {
+    slideDoor(d, 0); disposeRoom();
+    camera.position.set(THREE.MathUtils.clamp(camera.position.x, -W / 2 + 0.6, W / 2 - 0.6), EYE, camera.position.z);
+    curDoor = null; setMode("walk");
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* 무시 */ }
+  }
+}
+const slug = (p) => p.u.replace(/\/$/, "").split("/").pop().replace(/\..*$/, "");
+document.getElementById("rBack").onclick = () => exitRoom();
+// 실험실은 갤러리 안에서 전체 화면으로 열고, 위쪽 화살표로 언제든 복도로 돌아온다
+const lab = document.getElementById("lab"), labFrame = document.getElementById("labFrame");
+let labOpen = false;
+function openLab(k) {
+  const p = P[k]; if (!p) return;
+  lab.style.setProperty("--c", catOf(p.c).color);
+  document.getElementById("labTab").href = p.u + "?from=gallery";
+  labFrame.src = p.u; lab.classList.add("show"); labOpen = true; placeLabBar();
+  try { history.pushState({ lab: k }, "", "#" + slug(p) + "/lab"); } catch (e) { /* 무시 */ }
+}
+function closeLab(fromPop = false) {
+  if (!labOpen) return;
+  labOpen = false; lab.classList.remove("show"); labFrame.src = "about:blank";
+  if (!fromPop) { try { history.back(); } catch (e) { /* 무시 */ } }
+  if (mode === "room") exitRoom(); else if (mode === "auto" && curDoor) exitRoom(true);
+}
+addEventListener("popstate", () => { if (labOpen) closeLab(true); });
+// 실험실이 전체 화면일 때 그 안의 '복도로' 버튼이 보내는 신호
+addEventListener("message", (e) => {
+  if (!labOpen || e.source !== labFrame.contentWindow || !e.data || e.data.type !== "gallery-close-lab") return;
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (x) { /* 무시 */ }
+  closeLab();
+});
+document.getElementById("labBack").onclick = () => closeLab();
+document.getElementById("rGo").addEventListener("click", (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // 새 탭 열기는 그대로 둔다
+  e.preventDefault(); openLab(roomK);
+});
+btnExit.onclick = () => exitRoom(mode === "auto");   // 이동이 멈춘 듯하면 강제로라도 나온다
+document.getElementById("btnHome").onclick = async () => {
+  if (mode === "room") await exitRoom();
+  else if (mode === "auto" && curDoor) await exitRoom(true);
+  if (mode !== "walk") return;
+  setMode("auto"); await moveTo(new THREE.Vector3(0, EYE, Z_START - 0.5), 0, -0.02, 1400); setMode("walk");
+};
+listBody.addEventListener("click", async (e) => {
+  const a = e.target.closest("a[data-lab]");
+  if (a && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); toggleList(false); openLab(+a.dataset.lab); return; }
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  const k = +b.dataset.k;
+  toggleList(false);
+  if (mode === "room") await exitRoom();
+  enterRoom(k);
+});
+addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (/^Digit[1-9]$/.test(e.code) && !labOpen) { const c = CATS[+e.code.slice(5) - 1]; if (c) jumpTo(c.id); }
+  if (e.code === "Escape" || e.code === "Backspace") {
+    if (labOpen) closeLab(); else if (list.classList.contains("show")) toggleList(false); else exitRoom(mode === "auto");
+  }
+});
+addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+// 포인터: 드래그로 시선, 짧게 누르면 문 열기
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null, dragged = false;
+canvas.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, yaw, pitch }; dragged = false; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", (e) => {
+  if (down) {
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (Math.abs(dx) + Math.abs(dy) > 6) { dragged = true; canvas.classList.add("drag"); }
+    if (dragged && mode !== "auto") {
+      yaw = down.yaw + dx * 0.0042; pitch = THREE.MathUtils.clamp(down.pitch + dy * 0.0032, -0.7, 0.6);
+    }
+    return;
+  }
+  hover(e);
+});
+canvas.addEventListener("pointerup", (e) => {
+  canvas.classList.remove("drag");
+  if (down && !dragged) click(e);
+  down = null;
+});
+function pick(e, objs) {
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  return ray.intersectObjects(objs, false)[0];
+}
+const tip = document.getElementById("tip");
+let hot = -1;
+function hideTip() { tip.style.opacity = 0; setHot(-1); }
+function setHot(k) {
+  if (hot === k) return;
+  if (hot >= 0 && doors[hot]) doors[hot].hot(false);
+  hot = k;
+  if (k >= 0 && doors[k]) doors[k].hot(true);
+  canvas.classList.toggle("hot", k >= 0);
+}
+function hover(e) {
+  if (mode === "room" && room) { const h = pick(e, [room.scr, room.ex]); canvas.classList.toggle("hot", !!h); return; }
+  if (mode !== "walk") return;
+  const h = pick(e, hitMeshes);
+  if (h && h.distance < 30) {
+    const p = P[h.object.userData.k]; setHot(h.object.userData.k);
+    tip.innerHTML = `<b>${p.i} ${p.n}</b><span>${p.d}</span>`;
+    tip.style.left = Math.min(e.clientX + 16, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 18) + "px"; tip.style.opacity = 1;
+  } else hideTip();
+}
+function click(e) {
+  if (mode === "room" && room) {
+    const h = pick(e, [room.scr, room.ex]);
+    if (h && h.object === room.ex) exitRoom(); else if (h) document.getElementById("rGo").click();
+    return;
+  }
+  if (mode !== "walk") return;
+  const h = pick(e, hitMeshes);
+  if (h) enterRoom(h.object.userData.k);
+}
+// 휴대폰 걷기 버튼
+for (const [id, dir] of [["fw", 1], ["bw", -1]]) {
+  const b = document.getElementById(id);
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); keys["pad"] = dir; });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => { keys["pad"] = 0; });
+}
+
+// ───────────────────────── 분야로 바로 가기 ─────────────────────────
+const zonesEl = document.getElementById("zones");
+zonesEl.innerHTML = CATS.map((c, i) => `<button class="glass" data-cat="${c.id}" style="--c:${c.color}" title="${c.name}(으)로 가기"><span>${c.icon}</span><span>${c.name}</span><span class="n">${P.filter((p) => p.c === c.id).length}</span><kbd>${i + 1}</kbd></button>`).join("");
+zonesEl.addEventListener("click", (e) => { const b = e.target.closest("button[data-cat]"); if (b) jumpTo(b.dataset.cat); });
+let jumping = false;
+async function jumpTo(id) {
+  const a = arches.find((x) => x.cat.id === id); if (!a || jumping) return;
+  jumping = true; toggleList(false); hideTip();
+  try {
+    if (mode === "room") await exitRoom();
+    else if (mode === "auto" && curDoor) await exitRoom(true);
+    if (mode !== "walk") return;
+    setMode("auto");
+    const to = new THREE.Vector3(0, EYE, Math.min(Z_START - 0.5, a.z + 4.6)), dist = camera.position.distanceTo(to);
+    await moveTo(to, 0, -0.02, Math.min(2400, 600 + dist * 45));
+  } finally { if (mode === "auto" && !curDoor) setMode("walk"); jumping = false; }
+}
+let zoneOn = "";
+function markZone() {
+  let cur = arches[0];
+  for (const a of arches) if (camera.position.z <= a.z + 4.8) cur = a;
+  const id = curDoor ? curDoor.cat?.id || cur.cat.id : cur.cat.id;
+  if (id === zoneOn) return; zoneOn = id;
+  zonesEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.cat === id));
+}
+
+// 첫 화면 3D 제목 글자의 윤곽선 (고운바탕 Bold · SIL OFL). gen_glyphs.py 로 만든다. 좌표는 em 단위, y 는 위쪽.
+//@include glyphs.js
+//@include intro.js
+// ───────────────────────── 매 프레임 ─────────────────────────
+const clock = new THREE.Clock();
+let hintFade = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if (mode === "walk") {
+    let f = 0, s = 0, turn = 0;
+    if (keys.KeyW || keys.ArrowUp) f += 1;
+    if (keys.KeyS || keys.ArrowDown) f -= 1;
+    if (keys.KeyA) s -= 1;
+    if (keys.KeyD) s += 1;
+    if (keys.ArrowLeft) turn += 1;
+    if (keys.ArrowRight) turn -= 1;
+    if (keys.pad) f += keys.pad;
+    yaw += turn * 1.6 * dt;
+    const sp = (keys.ShiftLeft || keys.ShiftRight ? 7 : 4) * dt;
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    camera.position.x += (fx * f + Math.cos(yaw) * s) * sp;
+    camera.position.z += (fz * f - Math.sin(yaw) * s) * sp;
+    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -W / 2 + 0.6, W / 2 - 0.6);
+    camera.position.z = THREE.MathUtils.clamp(camera.position.z, Z_END - 0.4, Z_START);
+    if ((f || s) && !hintFade) { hintFade = 1; document.getElementById("hint").style.opacity = .55; }
+    camera.position.y = EYE + ((f || s) ? Math.sin(t * 9) * 0.022 : 0);
+  }
+  if (mode === "intro") intro.tick(dt); else camera.rotation.set(pitch, yaw, 0);
+  if (room) room.deco.forEach((m, i) => { m.rotation.y = t * (0.35 + i * 0.12); });   // 받침대 위에서 천천히 도는 조형물(세로축으로만)
+  decoTick(t);
+  markZone();
+  if (!labOpen) renderHall(dt, t);   // 실험실이 열려 있으면 복도는 그리지 않는다
+  requestAnimationFrame(frame);
+}
+addEventListener("resize", resizeHall);
+
+// ───────────────────────── 시작 ─────────────────────────
+(async () => {
+  // 그래픽 드라이버는 셰이더를 그리는 일과 같은 줄에서 만든다. 그동안은 화면이 멈추므로, 셰이더는 모두 첫 화면 전에(글꼴을 받는 동안) 만든다
+  const primed = Promise.all([intro ? compileFor(intro.group) : null, primeHall()]).catch((e) => console.warn("prime", e));
+  arches.forEach((a) => addArch(a.cat, a.z));
+  slots.forEach(addDoor);
+  addDeco();
+  addEnds();
+  finishHall();               // 같은 재질끼리 합치고 문짝을 한꺼번에 그릴 준비
+  setMode("walk");
+  if (intro) intro.start();
+  { const cm = new URLSearchParams(location.search).get("cam"); if (cm) { const v = cm.split(",").map(Number); camera.position.x = v[0]; camera.position.z = v[1]; yaw = (v[2] || 0) * Math.PI / 180; } }
+  const painted = Promise.all([fontsFixed(), warmPaint(6000)]);   // 글꼴 조각을 받아 글자판을 다시 그리고, 입구 쪽 액자 · 명판 그림을 받아 둔다(셰이더를 만드는 동안)
+  await primed;
+  await painted;
+  await warmHall();           // 견본으로 못 만든 셰이더가 있으면 마저 만든다
+  warmDraw();                 // 덮개 뒤에서 모든 셰이더로 한 번 그린다
+  frame();
+  document.getElementById("load").remove();
+  if (location.search.includes("dbg")) setInterval(() => { document.title = mode + " " + camera.position.toArray().map((v) => v.toFixed(2)).join(",") + " yaw " + yaw.toFixed(2); }, 100);
+  const h = decodeURIComponent(location.hash.slice(1));
+  // #이름 → 그 방으로, #이름/lab (실험실을 연 채 새로 고침) → 방에 들어가 실험실까지 연다
+  if (h) {
+    const name = h.replace(/\/lab$/, ""), k = P.findIndex((p) => slug(p) === name);
+    if (k >= 0) {
+      try { history.replaceState(null, "", "#" + name); } catch (e) { /* 무시 */ }
+      const go = async () => { await enterRoom(k); if (h.endsWith("/lab") && roomK === k) openLab(k); };
+      (intro ? intro.after : (f) => setTimeout(f, 600))(go);
+    }
+  }
+})();
+</script>
+</body>
+</html>
