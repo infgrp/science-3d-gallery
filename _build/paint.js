@@ -102,9 +102,9 @@ const isPrime = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d+
 function fitTo(g, cw, ch, w, h, lo = w) { g.scale(cw / w, ch / h); g._k = cw / lo; }
 function signCell(g, x0, y0, k) {   // 돌출 명패 한 면(512 × 140)
   const p = P[k], cat = catOf(p.c), CW = 512, CH = 140;
-  g.fillStyle = "#f7f6f3"; g.fillRect(x0, y0, CW, CH);
-  g.fillStyle = cat.color; g.fillRect(x0, y0 + CH - 14, CW, 14);
-  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#1e2025";
+  g.fillStyle = "#211c18"; g.fillRect(x0, y0, CW, CH);
+  g.fillStyle = cat.color; g.fillRect(x0, y0 + CH - 9, CW, 9);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#f6efe2";
   fitFont(g, p.n, 700, 50, CW - 40, 24); g.fillText(p.n, x0 + CW / 2, y0 + CH / 2 - 6);
 }
 function numCell(g, x0, y0, n) {   // 바닥 수직선의 숫자판(128 × 80, 소수는 놋쇠)
@@ -141,32 +141,33 @@ const PAINT = {
     g.textAlign = "left"; g.fillStyle = "#c6cbe6"; g.font = KO(39, 400);
     wrapText(g, f.d, RW).slice(0, 7).forEach((ln, i) => g.fillText(ln, X, 380 + i * 59));
   },
-  // 교실 문에 붙인 흰 안내판(512 × 680 바탕, 장면용 400 × 532): 개념 그림 + 방 이름
+  // 교실 문에 붙인 상아색 안내판(브론즈 테)(512 × 680 바탕, 장면용 400 × 532): 개념 그림 + 방 이름
   plate(g, cw, ch, a) {
     const p = P[a.k], cat = catOf(p.c), w = 512, h = 680;
     fitTo(g, cw, ch, w, h, 400);
-    g.fillStyle = "#faf8f3"; g.fillRect(0, 0, w, h);
-    g.fillStyle = cat.color; g.fillRect(0, 0, w, 18); g.fillRect(0, h - 10, w, 10);
+    g.fillStyle = "#f3eee3"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#a88350"; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
     disc(g, w / 2, 244, 176, "#11152a");
     const gr = g.createRadialGradient(w / 2, 244, 20, w / 2, 244, 176);
     gr.addColorStop(0, cat.color + "38"); gr.addColorStop(1, cat.color + "00"); disc(g, w / 2, 244, 176, gr);
     g.save(); g.translate(w / 2, 244); g.scale(1.12, 1.12); g.beginPath(); g.arc(0, 0, 150, 0, Math.PI * 2); g.clip(); const drew = drawArt(g, p); g.restore();
     g.shadowBlur = 0; g.globalAlpha = 1; g.setLineDash([]);
-    g.strokeStyle = cat.color; g.lineWidth = 7; g.beginPath(); g.arc(w / 2, 244, 176, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = "#a88350"; g.lineWidth = 6; g.beginPath(); g.arc(w / 2, 244, 176, 0, Math.PI * 2); g.stroke();
     g.textAlign = "center";
     if (!drew) { g.textBaseline = "middle"; g.font = `400 150px ${EMOJI}`; g.fillText(p.i, w / 2, 250); }
     g.textBaseline = "alphabetic"; g.fillStyle = "#1d2026"; g.font = '700 46px "Noto Sans KR"';
     let lines = wrapText(g, p.n, w - 56);
     if (lines.length > 2) { g.font = '700 37px "Noto Sans KR"'; lines = wrapText(g, p.n, w - 44).slice(0, 2); }
     lines.forEach((ln, i) => g.fillText(ln, w / 2, (lines.length > 1 ? 500 : 526) + i * 56));
-    g.fillStyle = "#6a6e78"; g.font = '500 27px "Noto Sans KR"'; g.fillText(cat.name, w / 2, h - 44);
+    g.fillStyle = "#7a6a52"; g.font = '500 27px "Noto Sans KR"'; g.fillText(cat.name, w / 2, h - 50);
+    g.fillStyle = cat.color; g.fillRect(w / 2 - 34, h - 32, 68, 6);
   },
   // 옥내 소화전 문(700 × 900)
   hydrant(g, cw, ch) {
     const w = 700, h = 900; fitTo(g, cw, ch, w, h);
-    g.fillStyle = "#dcdedf"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#d9cfbd"; g.fillRect(0, 0, w, h);
     g.strokeStyle = "rgba(40,44,50,.45)"; g.lineWidth = 5; g.strokeRect(26, 26, w - 52, h - 52);
-    g.fillStyle = "#c8141c"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '900 150px "Noto Sans KR"'; g.fillText("소화전", w / 2, 300);
+    g.fillStyle = "#c8141c"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = '700 120px "Noto Sans KR"'; g.fillText("소화전", w / 2, 300);
     g.fillStyle = "#4a4e56"; g.font = '500 42px "Noto Sans KR"'; g.fillText("화재 발생 시 문을 열고", w / 2, 470); g.fillText("호스를 꺼내 사용하세요", w / 2, 530);
     g.fillStyle = "#6d7178"; rrect(g, w - 120, 610, 44, 130, 10); g.fill();
   },
@@ -176,16 +177,16 @@ const PAINT = {
   arch(g, cw, ch, a) {
     const cat = catOf(a.cat), n = P.filter((p) => p.c === cat.id).length, w = 1200, h = 220;
     fitTo(g, cw, ch, w, h);
-    g.fillStyle = "#f6f5f2"; g.fillRect(0, 0, w, h);
-    g.fillStyle = cat.color; g.fillRect(0, 0, 190, h);
+    g.fillStyle = "#211c18"; g.fillRect(0, 0, w, h);
+    g.fillStyle = cat.color; g.fillRect(0, h - 10, w, 10);
     g.textAlign = "center"; g.textBaseline = "middle"; g.font = `400 104px ${EMOJI}`; g.fillText(cat.icon, 95, h / 2 + 6);
-    g.textAlign = "left"; g.fillStyle = "#1d1f24"; fitFont(g, cat.name, 700, 96, w - 470, 50); g.fillText(cat.name, 236, h / 2 + 6);
-    g.textAlign = "right"; g.fillStyle = "#6a6e78"; g.font = '500 40px "Noto Sans KR"'; g.fillText(`${n}개의 방`, w - 44, h / 2 + 6);
+    g.textAlign = "left"; g.fillStyle = "#f6efe2"; fitFont(g, cat.name, 700, 96, w - 470, 50); g.fillText(cat.name, 190, h / 2 + 6);
+    g.textAlign = "right"; g.fillStyle = "#c2a679"; g.font = '500 40px "Noto Sans KR"'; g.fillText(`${n}개의 방`, w - 44, h / 2 + 6);
   },
   // 입구 안쪽 위의 글자판(1600 × 260)
   welcome(g, cw, ch) {
     const w = 1600, h = 260; fitTo(g, cw, ch, w, h);
-    g.fillStyle = "#26282d"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#211c18"; g.fillRect(0, 0, w, h);
     g.textAlign = "center"; g.textBaseline = "middle";
     g.fillStyle = "#efe9de"; g.font = '700 104px "Gowun Batang"'; g.fillText(SITE.name, w / 2, 108);
     g.fillStyle = "#b9b2a6"; g.font = '400 40px "Noto Sans KR"'; g.fillText(SITE.sub, w / 2, 205);

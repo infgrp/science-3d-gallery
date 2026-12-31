@@ -1,14 +1,14 @@
 // ───────────────────────── 과학 실험실 복도 꾸밈 ─────────────────────────
 // 복도 창과 다음 교실 문 사이의 벽마다 게시판(개념 포스터 · 쪽지). 그림은 facts.js(PAINT.board)에 있다(그림 일꾼과 함께 쓴다).
 function addDeco() {
-  const BW = 1.8, BH = BW * 580 / 1024, BY = 1.72, FW = 0.04, FD = 0.03;
+  const BW = 1.8, BH = BW * 580 / 1024, BY = 1.72, FW = 0.016, FD = 0.03;
   const ovl = new THREE.PlaneGeometry(BW, BH, 12, 8);   // 덧그릴 때 빛을 꼭짓점마다 계산하므로 잘게
-  const cork = hallMat({ color: 0xb58d60, roughness: 0.95 }, { wuv: null });   // 멀리서는 빈 코르크판만
+  const cork = hallMat({ color: 0x8b867b, roughness: 0.95 }, { wuv: null });   // 멀리서는 빈 게시판만
   for (const a of arches) {
     let n = 0;
     for (const rz of [...new Set(slots.filter((s) => s.cat === a.cat).map((s) => s.z))]) for (const side of [-1, 1]) {
       const zc = rz - NOTICE_Z, xw = side * W / 2, xf = xw - side * FD / 2, ry = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-      for (const k of [-1, 1]) { box(FD, BH + 2 * FW, FW, M.oak, xf, BY, zc + k * (BW + FW) / 2); box(FD, FW, BW, M.oak, xf, BY + k * (BH + FW) / 2, zc); }
+      for (const k of [-1, 1]) { box(FD, BH + 2 * FW, FW, M.trim, xf, BY, zc + k * (BW + FW) / 2); box(FD, FW, BW, M.trim, xf, BY + k * (BH + FW) / 2, zc); }
       addStatic(new THREE.PlaneGeometry(BW, BH), cork, xw - side * 0.01, BY, zc, ry);
       const fa = { cat: a.cat.id, v: n++ % 4 };
       const m = noRefl(signPlane(BW, BH, PLACE, xw - side * 0.02, BY, zc, ry));

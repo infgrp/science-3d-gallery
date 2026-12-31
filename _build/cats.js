@@ -2,7 +2,9 @@
 const SITE = {
   key: "sg", name: "3D 과학 실험실", sub: "복도를 걸으며 교실 문을 열어 보세요", open: "실험실 열기",
   title: { wide: ["3D 과학 실험실"], tall: ["3D", "과학", "실험실"] }, line: "복도를 걸으며 문을 열면, 과학이 펼쳐집니다",
-  dado: 0x7fa38c,   // 징두리(벽 아래쪽) 칠: 옅은 녹색
+  wood: 0xeee8c6, woodK: 1.75,   // 나무(벽 루버 · 문 · 사물함)의 색조와 밝기: 밝은 오크
+  // 빛과 재질의 색조(중간톤): 등(선형 RGB), 위 · 아래에서 되비친 빛, 창 너머 빛, 벽 석재, 바닥
+  light: [1.0, 0.97, 0.92], sky: 0xfffaf2, bounce: 0xdcd8ce, glass: [1, 1, 1], stone: 0xffffff, floor: 0xf4f2ee,
 };
 const CATS = [
   { id: "astro", name: "천문 · 우주", icon: "🪐", color: "#ffb35c" },

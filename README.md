@@ -29,7 +29,7 @@ python _build/build.py
 | `_build/hall.js`, `_build/paint.js` | 학교 복도 자체와 글자판 그림. **수학 체험센터(math-3d-center)와 똑같은 파일**이므로 한쪽을 고치면 다른 쪽에도 복사한다 |
 | `_build/corridor.js` | 이 사이트만의 꾸밈: 게시판 배치, 교실 책상, 나가기 막대 |
 | `_build/intro.js`, `_build/glyphs.js` | 첫 화면(3D 글자). 글자 윤곽선은 `_build/gen_glyphs.py` 로 고운바탕 Bold(OFL)에서 뽑는다 |
-| `tex/` | 벽과 나무 재질 사진: [Poly Haven](https://polyhaven.com) `painted_plaster_wall`, `oak_veneer_01` (CC0) |
+| `tex/` | 벽과 나무 재질 사진: [ambientCG](https://ambientcg.com) `Travertine009`, [Poly Haven](https://polyhaven.com) `walnut_veneer`, `painted_plaster_wall`, `oak_veneer_01` (CC0) |
 
 - 첫 화면은 "건너뛰기" 버튼이나 아무 키로 넘긴다. 점검용 주소: `?nointro`(끔), `?introT=초`(그 순간에서 멈춤), `?cam=x,z,방향(도)`(그 자리에서 보기).
 - 복도의 구조와 다른 점검용 주소는 수학 체험센터 README 의 "실제 학교 복도처럼 보이게 한 것"에 있다.

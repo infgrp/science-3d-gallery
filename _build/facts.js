@@ -159,24 +159,24 @@ function drawPoster(g, ps, pw, ph, cat) {
   if (ps.f) { g.fillStyle = acc; if (kr(ps.f)) fitF(g, ps.f, pw - 36, 30, '"Noto Sans KR"'); else fitF(g, ps.f, pw - 36, 46, SERIF, "italic 700"); g.fillText(ps.f, pw / 2, ps.c ? 330 : 350); }
   if (ps.c) { g.fillStyle = "#6a6f7a"; fitF(g, ps.c, pw - 30, 20, '"Noto Sans KR"', "400"); g.fillText(ps.c, pw / 2, ps.f ? 382 : 340); }
 }
-// 복도 게시판(1024 × 580 바탕): 코르크판에 압정으로 꽂은 개념 포스터 둘과 쪽지. PAINT 는 paint.js
+// 복도 게시판(1024 × 580 바탕): 짠 천을 씌운 게시판에 놋쇠 핀으로 꽂은 개념 포스터 둘과 쪽지. PAINT 는 paint.js
 PAINT.board = (g, cw, ch, a) => {
     const cat = catOf(a.cat), v = a.v, w = 1024, h = 580, sr = aRng(9 + v);
     fitTo(g, cw, ch, w, h);
-    g.fillStyle = "#c49a6c"; g.fillRect(0, 0, w, h);
-    { const C = ["rgba(120,80,40,.35)", "rgba(230,200,160,.35)", "rgba(90,60,30,.25)"];
-      for (let i = 0; i < 7000; i++) { g.fillStyle = C[(sr() * 3) | 0]; const s = 1 + sr() * 2.6; g.fillRect(sr() * w, sr() * h, s, s); } }
+    g.fillStyle = "#8f8a7f"; g.fillRect(0, 0, w, h);
+    { const C = ["rgba(60,56,50,.22)", "rgba(215,208,194,.20)", "rgba(40,36,32,.16)"];
+      for (let i = 0; i < 7000; i++) { g.fillStyle = C[(sr() * 3) | 0]; const l = 4 + sr() * 9, v = sr() < 0.5; g.fillRect(sr() * w, sr() * h, v ? 1.4 : l, v ? l : 1.4); } }
     const L = POSTERS[cat.id], pair = [[0, 1], [2, 3], [1, 2], [3, 0]][v], rnd = aRng(cat.id.length * 31 + v * 7);
     pair.forEach((pi, j) => {
       const x = 36 + j * 396, y = 78, pw = 360, ph = 420;
       g.save(); g.translate(x + pw / 2, y + ph / 2); g.rotate((rnd() - 0.5) * 0.05); g.translate(-pw / 2, -ph / 2);
       g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(6, 8, pw, ph);
       g.fillStyle = "#fbf9f3"; g.fillRect(0, 0, pw, ph); g.fillStyle = deep(cat); g.fillRect(0, 0, pw, 10);
-      drawPoster(g, L[pi], pw, ph, cat); pinAt(g, pw / 2, 22, "#d0463c"); g.restore();
+      drawPoster(g, L[pi], pw, ph, cat); pinAt(g, pw / 2, 22, "#b08a58"); g.restore();
     });
     const note = NOTES[(v * 2 + cat.id.length) % NOTES.length];
     g.save(); g.translate(900, 290); g.rotate((rnd() - 0.5) * 0.14);
-    g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(-82, -94, 172, 180); g.fillStyle = "#f7e27a"; g.fillRect(-86, -98, 172, 180);
+    g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(-82, -94, 172, 180); g.fillStyle = "#efe3c4"; g.fillRect(-86, -98, 172, 180);
     note.forEach((ln, i) => txt(g, ln, 0, -22 + i * 40, "#4a4126", '500 27px "Noto Sans KR"'));
-    pinAt(g, 0, -80, "#3c7bd0"); g.restore();
+    pinAt(g, 0, -80, "#b08a58"); g.restore();
 };
